@@ -144,6 +144,8 @@ details.
 
 - Claude Code (Anthropic), used in the terminal (command-line version), with
   the Claude Opus 5.5 model (`claude-opus-5-5`).
+- Claude (Anthropic), used in the browser at claude.ai, for the Docker work in
+  Milestone 2.
 
 **What it was used for**
 
@@ -163,14 +165,21 @@ details.
 - *README:* drafting the structure and factual sections of the README (setup
   and render commands, dependencies, licenses), and correcting the grammar of
   the Summary and AI use statement I wrote.
+- *Docker environment (Milestone 2):* help with writing the `Dockerfile`,
+  pinning the Python version and packages, and setting up
+  `docker-compose.yml`. I built and tested the environment and made the
+  commits myself.
+- *Git and this file (Milestone 2):* explaining how to update my local `main`
+  and start a new branch, and editing my section of this file.
 
 **Actions the tool took on GitHub**
 
 None. I opened all of my issues (#24 to #27) and reviewed, approved and
-merged PRs #11, #13, #15 and #17 myself. Claude Code only ran read-only git commands
-on my computer (such as `git status`, `git log` and `git fetch`), read public
-pages of our repository, and once made a temporary local copy of the
-repository to test that the report renders.
+merged PRs #11, #13, #15 and #17 myself. Claude Code only ran read-only git
+commands on my computer (such as `git status`, `git log` and `git fetch`),
+read public pages of our repository, and once made a temporary local copy of
+the repository to test that the report renders. Claude in the browser had no
+access to our repository.
 
 I reviewed all AI-assisted work, and I am able to explain it.
 
@@ -189,3 +198,5 @@ that changes the repository and from using the GitHub command line tool.
   you making any commits, deleting any branches etc."
 - "Take a look at the README.md. Please don't nitpick, just ensure it's
   grammatically accurate and call out major issues."
+- "How do I pin dependencies?"
+- "I have never worked with Docker before guide me on steps for portion A of Milestone 2."
