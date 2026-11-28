@@ -13,21 +13,40 @@ in this repository, including any part produced with AI assistance.
 
 ### Rohan Chakkadath
 
-**Tool:** Claude (Opus 5.5). No instruction files were used.
+**Tools and models**
 
-**Used for:**
+- Claude (Anthropic), used through the Claude app, with the Claude Opus 5.5
+  model.
 
-- Planning the work split and task order for Milestone 1
-- Reviewing my `CODE_OF_CONDUCT.md`, the rendered report and the teamwork contract for errors
-- Generating initial versions of `CONTRIBUTING.md`, `LICENSE.md`, the data download, cleaning and split code, and the Methods: Data text. I then reviewed, tested and edited each one before committing. While testing, Claude flagged a leaky oxygen column and a duplicated expedition ID.
-- Help with git commands and with wording issue and PR descriptions
+**What it was used for**
 
-**Example prompts:**
+- *Planning:* splitting the Milestone 1 work and going through the Part B
+  steps in Milestone 2.
+- *Drafting:* initial versions of `CONTRIBUTING.md`, `LICENSE.md`, the data
+  download, cleaning and split code, and the Methods: Data text, which I then
+  tested and edited. Claude also flagged a leaky oxygen column and a
+  duplicated expedition ID.
+- *Docker and troubleshooting:* setting up Docker Hub, the secrets and the
+  publish workflow; fixing the Windows render error; connecting Positron to
+  the container.
+- *Reviewing:* checking my code of conduct, the report, the teamwork contract
+  and teammates' pull requests against the milestone requirements.
+- *Git and GitHub:* drafting issue and pull request text. I did
+  all GitHub actions myself.
 
-- *Code of conduct:* "Review my initial draft for the code of conduct and suggest changes" (with my draft attached)
-- *Contributing and license:* "Brief outline on how to draft a CONTRIBUTING.md." / "Brief outline on how to draft a LICENSE.md, what are the key points to keep in mind."
-- *Data work:* "Help me organise my data tasks: download the members, expeditions and peaks CSVs, join them, drop the leaky columns, filter to 1990 onward, and do a grouped 70/30 train/test split by expedition."
-- *Reviewing:* "Grammar check. Flag inconsistent punctuation"
+I reviewed all AI-assisted code and text, and I am able to explain it.
+
+**Instructions given to the tool**
+
+I did not use an instruction file.
+
+**Example prompts** (paraphrased)
+
+- "Help me divide the work evenly and give me a route map to get started."
+- "Help me review my data tasks: download, join, drop the leaky columns,
+  and do a grouped train/test split by expedition."
+- "Check the milestone requirements and see if we have met everything."
+- "Grammar check. Flag inconsistent punctuation"
 
 ### Harshil Sharma
 
