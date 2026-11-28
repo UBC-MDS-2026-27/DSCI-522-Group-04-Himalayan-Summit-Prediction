@@ -12,6 +12,8 @@ __pycache__/
 
 # Quarto
 .quarto/
+*_files/
+*.quarto_ipynb
 
 # Editor settings
 .vscode/
