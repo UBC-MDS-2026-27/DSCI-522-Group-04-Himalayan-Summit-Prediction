@@ -1,0 +1,5 @@
+Model,Mean CV balanced accuracy,SD across folds
+Dummy baseline (most frequent class),0.5,0.0
+Logistic regression without expedition oxygen,0.647,0.006
+Logistic regression,0.682,0.008
+Gradient boosting,0.724,0.005
