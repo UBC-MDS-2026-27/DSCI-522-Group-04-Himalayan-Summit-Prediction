@@ -1,0 +1,321 @@
+"""Data validation checks for the cleaned Himalayan expedition data.
+
+This module holds the checks that ``clean_split_data.py`` runs on the data
+before it is used for analysis. There are three groups of checks:
+
+1. ``check_csv_file`` runs on each raw file before it is read.
+2. ``validate_clean_data`` runs on the cleaned data before the split.
+3. ``validate_train_data`` runs on the training set only, after the split,
+   so that no information from the test set is used.
+
+Each check either stops the pipeline (raises an error) or only warns (prints
+a warning and lets the pipeline continue). A check stops the pipeline when
+failing it means the data is broken or the model would be wrong (for example
+a wrong column type, an impossible age or a feature that leaks the target).
+A check only warns when the data is unusual but the analysis can still run
+(for example a little more missing data than expected, which the model
+imputes).
+
+| Checklist item                         | Check                                   | Action |
+|----------------------------------------|-----------------------------------------|--------|
+| 1. Correct data file format            | raw files are non-empty comma-separated | stop   |
+|                                        | .csv files                              |        |
+| 2. Correct column names                | exact column names, in order            | stop   |
+| 3. No empty observations               | no row where every value is missing     | stop   |
+| 4. Missingness within threshold        | no missing values in most columns       | stop   |
+|                                        | at most 5% missing in age, citizenship  | warn   |
+|                                        | and expedition_role                     |        |
+| 5. Correct data types                  | each column has the expected type       | stop   |
+| 6. No duplicate observations           | at most 10% of rows are exact copies    | stop   |
+| 7. No outliers or anomalous values     | numeric columns within plausible ranges | stop   |
+| 8. Correct category levels             | season and sex only take known levels;  | stop   |
+|                                        | no blank or single-valued categories    |        |
+|                                        | no levels that differ only by case or   | warn   |
+|                                        | spaces                                  |        |
+| 9. Target follows expected             | success has both classes                | stop   |
+|    distribution                        | success rate between 30% and 60%        | warn   |
+| 10. No anomalous target-feature        | no feature with absolute correlation    | stop   |
+|     correlations (train only)          | above 0.9 with success                  |        |
+| 11. No anomalous feature-feature       | no pair of features with absolute       | warn   |
+|     correlations (train only)          | correlation above 0.9                   |        |
+
+Exact duplicate rows are allowed up to a limit because the cleaned data has
+no member identifier, so two members of the same expedition with the same
+age, sex, citizenship and role look identical. About 6% of rows are like this.
+A much larger share would mean that a join went wrong and repeated rows.
+"""
+
+import os
+
+import numpy as np
+import pandas as pd
+import pandera.pandas as pa
+
+TARGET = "success"
+
+SEASONS = ["Spring", "Summer", "Autumn", "Winter"]
+SEXES = ["M", "F"]
+
+# Numeric and true/false features used in the correlation checks.
+CORRELATION_FEATURES = [
+    "year",
+    "age",
+    "team_size",
+    "hired_staff",
+    "peak_height_m",
+    "hired",
+    "solo",
+    "expedition_oxygen",
+]
+
+MAX_MISSING = 0.05  # largest share of missing values allowed before a warning
+MAX_DUPLICATES = 0.10  # largest share of exact duplicate rows allowed
+SUCCESS_RATE_RANGE = (0.30, 0.60)  # expected share of successful members
+MAX_CORRELATION = 0.9  # largest absolute correlation allowed
+
+
+def _missing_share_check(max_share=MAX_MISSING):
+    """Return a warning check that a column has at most ``max_share`` missing."""
+    return pa.Check(
+        lambda s: s.isna().mean() <= max_share,
+        ignore_na=False,
+        raise_warning=True,
+        name="missing_share",
+        error=f"more than {max_share:.0%} of values are missing",
+    )
+
+
+def _no_blank_strings_check():
+    """Return a check that no value in a text column is blank."""
+    return pa.Check(
+        lambda s: s.str.strip() != "",
+        name="no_blank_text",
+        error="contains blank text values",
+    )
+
+
+def _more_than_one_level_check():
+    """Return a check that a category column has more than one level."""
+    return pa.Check(
+        lambda s: s.nunique() > 1,
+        name="more_than_one_level",
+        error="has only one category level",
+    )
+
+
+def _no_case_mismatch_check():
+    """Return a warning check that no two levels differ only by case or spaces."""
+    return pa.Check(
+        lambda s: s.dropna().str.strip().str.lower().nunique() == s.dropna().nunique(),
+        raise_warning=True,
+        name="case_mismatch",
+        error="has category levels that differ only by case or spaces",
+    )
+
+
+def _correlations(df):
+    """Return the correlation matrix of the target and the numeric features."""
+    return df[CORRELATION_FEATURES + [TARGET]].astype(float).corr()
+
+
+def _max_target_correlation(df):
+    """Return the largest absolute correlation between success and a feature.
+
+    A constant column has no defined correlation (NaN), which is counted as 0
+    so that it is caught by the more specific checks instead.
+    """
+    return _correlations(df)[TARGET].drop(TARGET).abs().fillna(0).max()
+
+
+def _max_feature_correlation(df):
+    """Return the largest absolute correlation between two different features.
+
+    Undefined correlations (NaN) from constant columns are counted as 0.
+    """
+    corr = _correlations(df).loc[CORRELATION_FEATURES, CORRELATION_FEATURES].abs()
+    off_diagonal = corr.where(~np.eye(len(corr), dtype=bool))
+    return off_diagonal.fillna(0).max().max()
+
+
+# Checklist items 2 to 8: run on the cleaned data, before the split.
+clean_schema = pa.DataFrameSchema(
+    {
+        "expedition_id": pa.Column(
+            str,
+            pa.Check.str_matches(r"^[A-Z0-9]{4}\d{5}$"),
+            nullable=False,
+        ),
+        "peak_name": pa.Column(str, _no_blank_strings_check(), nullable=False),
+        "year": pa.Column(int, pa.Check.between(1990, 2020), nullable=False),
+        "season": pa.Column(str, pa.Check.isin(SEASONS), nullable=False),
+        "sex": pa.Column(str, pa.Check.isin(SEXES), nullable=False),
+        "age": pa.Column(
+            float,
+            [pa.Check.between(0, 100), _missing_share_check()],
+            nullable=True,
+        ),
+        "citizenship": pa.Column(
+            str,
+            [
+                _no_blank_strings_check(),
+                _more_than_one_level_check(),
+                _no_case_mismatch_check(),
+                _missing_share_check(),
+            ],
+            nullable=True,
+        ),
+        "expedition_role": pa.Column(
+            str,
+            [
+                _no_blank_strings_check(),
+                _more_than_one_level_check(),
+                _no_case_mismatch_check(),
+                _missing_share_check(),
+            ],
+            nullable=True,
+        ),
+        "hired": pa.Column(bool, nullable=False),
+        "solo": pa.Column(bool, nullable=False),
+        "team_size": pa.Column(int, pa.Check.between(0, 100), nullable=False),
+        "hired_staff": pa.Column(int, pa.Check.between(0, 100), nullable=False),
+        "expedition_oxygen": pa.Column(bool, nullable=False),
+        "peak_height_m": pa.Column(float, pa.Check.between(5000, 8850), nullable=False),
+        TARGET: pa.Column(bool, nullable=False),
+    },
+    checks=[
+        pa.Check(
+            lambda df: ~df.isna().all(axis=1),
+            ignore_na=False,
+            name="no_empty_rows",
+            error="contains a row where every value is missing",
+        ),
+        pa.Check(
+            lambda df: df.duplicated().mean() <= MAX_DUPLICATES,
+            name="duplicate_share",
+            error=f"more than {MAX_DUPLICATES:.0%} of rows are exact duplicates",
+        ),
+    ],
+    strict=True,
+    ordered=True,
+)
+
+# Checklist items 9 to 11: run on the training set only, after the split.
+train_schema = pa.DataFrameSchema(
+    {
+        TARGET: pa.Column(
+            bool,
+            [
+                pa.Check(
+                    lambda s: s.nunique() == 2,
+                    name="both_classes",
+                    error="success does not have both classes",
+                ),
+                pa.Check(
+                    lambda s: SUCCESS_RATE_RANGE[0]
+                    <= s.mean()
+                    <= SUCCESS_RATE_RANGE[1],
+                    raise_warning=True,
+                    name="success_rate",
+                    error=(
+                        f"success rate is outside {SUCCESS_RATE_RANGE[0]:.0%}"
+                        f" to {SUCCESS_RATE_RANGE[1]:.0%}"
+                    ),
+                ),
+            ],
+            nullable=False,
+        ),
+    },
+    checks=[
+        pa.Check(
+            lambda df: _max_target_correlation(df) <= MAX_CORRELATION,
+            name="target_feature_correlation",
+            error=(
+                f"a feature has absolute correlation above {MAX_CORRELATION}"
+                " with success, which suggests the target has leaked"
+            ),
+        ),
+        pa.Check(
+            lambda df: _max_feature_correlation(df) <= MAX_CORRELATION,
+            raise_warning=True,
+            name="feature_feature_correlation",
+            error=(f"two features have absolute correlation above {MAX_CORRELATION}"),
+        ),
+    ],
+)
+
+
+def check_csv_file(path):
+    """Stop if ``path`` is not a non-empty, comma-separated .csv file.
+
+    Parameters
+    ----------
+    path : str
+        Path to a raw data file.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the file does not exist.
+    ValueError
+        If the file is not a .csv file, is empty, or its header is not
+        separated by commas.
+    """
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"{path} does not exist.")
+    if not path.lower().endswith(".csv"):
+        raise ValueError(f"{path} is not a .csv file.")
+    if os.path.getsize(path) == 0:
+        raise ValueError(f"{path} is empty.")
+    with open(path, encoding="utf-8") as file:
+        header = file.readline()
+    if "," not in header:
+        raise ValueError(f"The header of {path} is not separated by commas.")
+
+
+def validate_clean_data(df):
+    """Validate the cleaned data before it is split.
+
+    Runs checklist items 2 to 8 (column names, empty rows, missing values,
+    types, duplicates, value ranges and category levels).
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        The cleaned data, with one row per expedition member.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The same data, if every stopping check passes.
+
+    Raises
+    ------
+    pandera.errors.SchemaErrors
+        If any stopping check fails. Every failure is listed together.
+    """
+    return clean_schema.validate(df, lazy=True)
+
+
+def validate_train_data(train_df):
+    """Validate the training set after the split.
+
+    Runs checklist items 9 to 11 (target distribution and the two correlation
+    checks). Only the training set is passed in, so the test set stays
+    unseen.
+
+    Parameters
+    ----------
+    train_df : pandas.DataFrame
+        The training set.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The same data, if every stopping check passes.
+
+    Raises
+    ------
+    pandera.errors.SchemaErrors
+        If any stopping check fails. Every failure is listed together.
+    """
+    return train_schema.validate(train_df, lazy=True)
