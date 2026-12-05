@@ -1,0 +1,65 @@
+Feature,Coefficient
+Year,0.16087948981341949
+Age,-0.2583443288467189
+Team size,-0.08476694162667735
+Number of hired staff,0.15765940223631994
+Peak height,-0.5221300925507817
+Season: Autumn,-0.02842782492133526
+Season: Spring,-0.06201257116098423
+Season: Summer,-0.7554723442862276
+Season: Winter,-0.26980155346518175
+Sex: female,-0.5944906973979972
+Sex: male,-0.521223596435722
+Citizenship: Argentina,-0.3167656317378981
+Citizenship: Australia,-0.27157003208998004
+Citizenship: Austria,0.02857582245961235
+Citizenship: Belgium,0.009130002831795627
+Citizenship: Brazil,-0.18841492525815642
+Citizenship: Canada,-0.08614774234252887
+Citizenship: Chile,0.27431024753699873
+Citizenship: China,0.5760966710088632
+Citizenship: Czech Republic,-0.1362726336219931
+Citizenship: Denmark,0.045970524809197104
+Citizenship: Finland,0.020489294152373765
+Citizenship: France,-0.164602323942083
+Citizenship: Germany,0.08933816858352282
+Citizenship: Hungary,-0.4610379352796884
+Citizenship: India,-0.036384624286569175
+Citizenship: Iran,0.39803807874118546
+Citizenship: Ireland,0.042035620863346695
+Citizenship: Italy,0.009016860496574592
+Citizenship: Japan,-0.03372978349587982
+Citizenship: Mexico,0.15327049364181455
+Citizenship: Nepal,0.22227437377173653
+Citizenship: Netherlands,-0.5788353581088309
+Citizenship: New Zealand,0.04082605780053469
+Citizenship: Norway,0.2473462296113174
+Citizenship: Poland,0.04889246378328723
+Citizenship: Romania,-0.13160124711170304
+Citizenship: Russia,0.4596999509272154
+Citizenship: South Africa,-0.2515434006261935
+Citizenship: South Korea,-0.8447624316012279
+Citizenship: Slovakia,-0.5794997625514167
+Citizenship: Slovenia,-0.34950945442096165
+Citizenship: Spain,-0.11289504072011496
+Citizenship: Sweden,-0.27963882723140326
+Citizenship: Switzerland,-0.005656783702936828
+Citizenship: UK,-0.32329711910885434
+Citizenship: USA,-0.09135366345785072
+Citizenship: USSR,0.4313346793999608
+Citizenship: Ukraine,1.0359886663570772
+Citizenship: other (rare levels),-0.004829779913851574
+Expedition role: base camp manager,-3.6335608176671443
+Expedition role: Climber,0.44855890155856054
+Expedition role: Climbing Leader,0.6967074460449467
+Expedition role: Co-Leader,1.0921478097189474
+Expedition role: Deputy Leader,0.48444968239459457
+Expedition role: expedition doctor,-0.642910796357319
+Expedition role: high-altitude assistant,-0.013185110365758541
+Expedition role: high-altitude worker,0.5767591081603813
+Expedition role: Leader,0.8844527921508335
+Expedition role: sirdar (head of the hired staff),-0.6008113635244183
+Expedition role: other (rare levels),-0.4083219459473954
+Hired staff,0.5745815863942372
+Solo climb,1.5086435777318676
+Expedition used oxygen,1.6716576683196822
