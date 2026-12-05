@@ -1,0 +1,153 @@
+"""Clean the raw Himalayan data and split it into training and test sets.
+
+Reads the raw members, expeditions and peaks tables, removes every variable
+recorded during or after the climb, joins each member to their expedition's
+team size, hired staff and oxygen use and to the height of the peak, and keeps
+expeditions from 1990 onward. It then splits the data by expedition (70%
+training, 30% test) so that no expedition appears in both sets, and writes a
+small summary table of the data and the split for the report.
+
+Example (from the root of the repository):
+
+    python scripts/clean_split_data.py \
+        --raw-dir data/raw \
+        --write-to data/processed \
+        --results-to results \
+        --seed 522
+"""
+
+import os
+
+import click
+import pandas as pd
+from sklearn.model_selection import GroupShuffleSplit
+
+# Member columns recorded during or after the climb. These reveal the outcome.
+LEAKY_MEMBER_COLS = [
+    "highpoint_metres",
+    "died",
+    "death_cause",
+    "death_height_metres",
+    "injured",
+    "injury_type",
+    "injury_height_metres",
+    "oxygen_used",  # whether this member actually used oxygen
+]
+
+FEATURES = [
+    "year",
+    "season",
+    "sex",
+    "age",
+    "citizenship",
+    "expedition_role",
+    "hired",
+    "solo",
+    "team_size",
+    "hired_staff",
+    "expedition_oxygen",
+    "peak_height_m",
+]
+TARGET = "success"
+
+
+@click.command()
+@click.option(
+    "--raw-dir",
+    type=str,
+    required=True,
+    help="Folder with the raw members.csv, expeditions.csv and peaks.csv files.",
+)
+@click.option(
+    "--write-to",
+    type=str,
+    required=True,
+    help="Folder to save himalaya_train.csv and himalaya_test.csv in.",
+)
+@click.option(
+    "--results-to",
+    type=str,
+    required=True,
+    help="Folder to save the data_split_summary.csv table in, for example results.",
+)
+@click.option(
+    "--seed",
+    type=int,
+    default=522,
+    show_default=True,
+    help="Random seed for the train/test split, so the split is reproducible.",
+)
+def main(raw_dir, write_to, results_to, seed):
+    """Clean the raw data, split it by expedition and save the results."""
+    members = pd.read_csv(os.path.join(raw_dir, "members.csv"))
+    expeditions = pd.read_csv(os.path.join(raw_dir, "expeditions.csv"))
+    peaks = pd.read_csv(os.path.join(raw_dir, "peaks.csv"))
+
+    expedition_info = expeditions[
+        ["expedition_id", "year", "members", "hired_staff", "oxygen_used"]
+    ].rename(columns={"members": "team_size", "oxygen_used": "expedition_oxygen"})
+    peak_info = peaks[["peak_id", "height_metres"]].rename(
+        columns={"height_metres": "peak_height_m"}
+    )
+
+    himalaya = (
+        members.drop(columns=LEAKY_MEMBER_COLS)
+        .drop_duplicates(subset=["expedition_id", "member_id"])
+        .merge(
+            expedition_info,
+            on=["expedition_id", "year"],
+            how="left",
+            validate="many_to_one",
+        )
+        .merge(peak_info, on="peak_id", how="left", validate="many_to_one")
+        .query("year >= 1990 and season != 'Unknown'")
+    )
+    himalaya = himalaya[["expedition_id", "peak_name"] + FEATURES + [TARGET]]
+
+    # ------------------------------------------------------------------
+    # PART B CHECKS (1 of 2): validate the cleaned data here, before the
+    # split. File format, column names, types, missingness, duplicates,
+    # empty rows, outliers and category levels, for every column used.
+    # ------------------------------------------------------------------
+
+    # Split by expedition, so that members of one expedition are never in
+    # both sets (they share a team, a route and the weather).
+    splitter = GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=seed)
+    train_idx, test_idx = next(
+        splitter.split(himalaya, groups=himalaya["expedition_id"])
+    )
+    train_df = himalaya.iloc[train_idx]
+    test_df = himalaya.iloc[test_idx]
+
+    if not set(train_df["expedition_id"]).isdisjoint(test_df["expedition_id"]):
+        raise ValueError("An expedition appears in both the training and test sets.")
+
+    # ------------------------------------------------------------------
+    # PART B CHECKS (2 of 2): target distribution and the two correlation
+    # checks go here, on train_df only, so no test data leaks in.
+    # ------------------------------------------------------------------
+
+    os.makedirs(write_to, exist_ok=True)
+    train_df.to_csv(os.path.join(write_to, "himalaya_train.csv"), index=False)
+    test_df.to_csv(os.path.join(write_to, "himalaya_test.csv"), index=False)
+
+    # Size of the full data set and of each split, for the report's
+    # Methods section.
+    splits = {"all": himalaya, "train": train_df, "test": test_df}
+    summary = pd.DataFrame(
+        {
+            "split": list(splits),
+            "members": [len(df) for df in splits.values()],
+            "expeditions": [df["expedition_id"].nunique() for df in splits.values()],
+            "peaks": [df["peak_name"].nunique() for df in splits.values()],
+        }
+    )
+    os.makedirs(results_to, exist_ok=True)
+    summary.to_csv(os.path.join(results_to, "data_split_summary.csv"), index=False)
+
+    click.echo(f"Saved the training and test sets in {write_to}")
+    click.echo(summary.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
