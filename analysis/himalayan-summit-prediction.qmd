@@ -294,305 +294,55 @@ All preprocessing was done inside a scikit-learn (Pedregosa et al. 2011) pipelin
 
 Because members of the same expedition share conditions that strongly affect their outcomes, we used grouped 5-fold cross-validation with the expedition as the group, for the same reason that we split the training and test sets by expedition. Every model was evaluated with balanced accuracy, as justified in the exploratory analysis. Because the expedition oxygen indicator may be partly recorded after the climb, we also refitted the logistic regression without it, to measure how much the model relies on this feature.
 
-```{python}
-from sklearn.compose import make_column_transformer
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-NUMERIC = ["year", "age", "team_size", "hired_staff", "peak_height_m"]
-CATEGORICAL = ["season", "sex", "citizenship", "expedition_role"]
-BINARY = ["hired", "solo", "expedition_oxygen"]
-MIN_CATEGORY_COUNT = 100
-
-X_train = train_df[NUMERIC + CATEGORICAL + BINARY]
-y_train = train_df["success"]
-groups_train = train_df["expedition_id"]
-cv = GroupKFold(n_splits=5)
-
-
-def make_preprocessor(binary=BINARY):
-    """Build the preprocessing step. `binary` lets us drop a binary feature."""
-    return make_column_transformer(
-        (make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), NUMERIC),
-        (
-            make_pipeline(
-                SimpleImputer(strategy="constant", fill_value="Unknown"),
-                OneHotEncoder(
-                    handle_unknown="infrequent_if_exist",
-                    min_frequency=MIN_CATEGORY_COUNT,
-                    sparse_output=False,
-                ),
-            ),
-            CATEGORICAL,
-        ),
-        (OneHotEncoder(drop="if_binary", sparse_output=False), binary),
-    )
-```
+The modelling code is in `scripts/fit_evaluate_model.py`, which saves every figure and table used in this section and the next in the `results/` folder.
 
 As a baseline, we used a dummy classifier that ignores the predictors and always predicts the most common outcome in the training folds. Any useful model should do clearly better than this baseline.
 
-```{python}
-from sklearn.dummy import DummyClassifier
-from sklearn.model_selection import cross_validate
-
-dummy_cv = cross_validate(
-    make_pipeline(make_preprocessor(), DummyClassifier()),
-    X_train,
-    y_train,
-    groups=groups_train,
-    cv=cv,
-    scoring="balanced_accuracy",
-)
-dummy_score = dummy_cv["test_score"].mean()
-```
-
 Our first model was logistic regression. It is a natural starting point for a binary outcome: it is fast to fit, and its coefficients show which features are linked to a higher or lower chance of summiting, which matters for a question about planning decisions. Its main hyperparameter, C, controls the strength of regularisation, with smaller values shrinking the coefficients more strongly towards zero. We tuned C over six values from 0.001 to 100 on a logarithmic grid, using grouped cross-validation on the training set.
 
-```{python}
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GridSearchCV
+@fig-lr-tuning shows the cross-validation score for each value of C. The best value was C = 10, with a mean balanced accuracy of 0.682, compared with 0.50 for the dummy baseline. The score is almost flat from C = 0.01 upwards (within 0.005 of the best score), so the model is not sensitive to the exact choice of C as long as the regularisation is not too strong.
 
-C_GRID = np.logspace(-3, 2, 6)
-
-
-def tune_logistic_regression(features, binary):
-    search = GridSearchCV(
-        make_pipeline(make_preprocessor(binary), LogisticRegression(max_iter=2000)),
-        {"logisticregression__C": C_GRID},
-        cv=cv,
-        scoring="balanced_accuracy",
-        n_jobs=1,
-    )
-    search.fit(train_df[features], y_train, groups=groups_train)
-    return search
-
-
-lr_search = tune_logistic_regression(NUMERIC + CATEGORICAL + BINARY, BINARY)
-lr_score = lr_search.best_score_
-best_c = lr_search.best_params_["logisticregression__C"]
-
-lr_scores = pd.DataFrame(
-    {
-        "C": lr_search.cv_results_["param_logisticregression__C"].astype(float),
-        "score": lr_search.cv_results_["mean_test_score"],
-        "sd": lr_search.cv_results_["std_test_score"],
-    }
-)
-smallest_good_c = lr_scores.loc[lr_scores["score"] >= lr_score - 0.005, "C"].min()
-
-dummy_str = f"{dummy_score:.2f}"
-lr_str = f"{lr_score:.3f}"
-best_c_str = f"{best_c:g}"
-smallest_good_c_str = f"{smallest_good_c:g}"
-```
-
-@fig-lr-tuning shows the cross-validation score for each value of C. The best value was C = `{python} best_c_str`, with a mean balanced accuracy of `{python} lr_str`, compared with `{python} dummy_str` for the dummy baseline. The score is almost flat from C = `{python} smallest_good_c_str` upwards (within 0.005 of the best score), so the model is not sensitive to the exact choice of C as long as the regularisation is not too strong.
-
-```{python}
-#| label: fig-lr-tuning
-#| fig-cap: "Mean cross-validation balanced accuracy of logistic regression for each value of the regularisation hyperparameter C. The shaded band is plus or minus one standard deviation across the five folds. The dashed line is the dummy baseline."
-lr_band = alt.Chart(lr_scores).transform_calculate(
-    lower="datum.score - datum.sd", upper="datum.score + datum.sd"
-).mark_area(opacity=0.2, color="#7570b3").encode(
-    x=alt.X("C:Q", scale=alt.Scale(type="log")),
-    y="lower:Q",
-    y2="upper:Q",
-)
-lr_line = alt.Chart(lr_scores).mark_line(point=True, color="#7570b3").encode(
-    x=alt.X(
-        "C:Q",
-        title="Regularisation hyperparameter C (log scale)",
-        scale=alt.Scale(type="log"),
-    ),
-    y=alt.Y(
-        "score:Q",
-        title="Mean CV balanced accuracy",
-        scale=alt.Scale(domain=[0.45, 0.75]),
-    ),
-    tooltip=[alt.Tooltip("C:Q", format="g"), alt.Tooltip("score:Q", format=".3f")],
-)
-dummy_rule = alt.Chart(pd.DataFrame({"score": [dummy_score]})).mark_rule(
-    strokeDash=[4, 4], color="black"
-).encode(y="score:Q")
-
-(lr_band + lr_line + dummy_rule).properties(width=450, height=250)
-```
+![Mean cross-validation balanced accuracy of logistic regression for each value of the regularisation hyperparameter C. The shaded band is plus or minus one standard deviation across the five folds. The dashed line is the dummy baseline.](../results/figures/lr_tuning.png){#fig-lr-tuning width=80%}
 
 Logistic regression assumes that each feature changes the log-odds of summiting by a fixed amount, regardless of the other features. The exploratory analysis suggested that this may be too simple: for example, the benefit of hired support or oxygen may depend on how high the peak is. Our second model was therefore a histogram-based gradient boosting classifier, which builds an ensemble of decision trees, each correcting the errors of the previous ones. Tree ensembles can capture non-linear effects and interactions between features without us having to specify them, and the histogram-based implementation is fast on a data set of this size. It used the same preprocessing pipeline as logistic regression.
 
 We tuned three hyperparameters: the maximum depth of each tree, which controls how complex the interactions can be; the number of boosting iterations, that is, the number of trees; and the learning rate, which controls how much each tree contributes. Because there are three hyperparameters, we used a randomised search over 20 combinations rather than a full grid, again with grouped 5-fold cross-validation and balanced accuracy.
 
-```{python}
-from scipy.stats import loguniform, randint
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.model_selection import RandomizedSearchCV
-
-hgb_search = RandomizedSearchCV(
-    make_pipeline(make_preprocessor(), HistGradientBoostingClassifier(random_state=522)),
-    {
-        "histgradientboostingclassifier__max_depth": [3, 5, 8, None],
-        "histgradientboostingclassifier__max_iter": randint(100, 500),
-        "histgradientboostingclassifier__learning_rate": loguniform(0.01, 0.3),
-    },
-    n_iter=20,
-    cv=cv,
-    scoring="balanced_accuracy",
-    n_jobs=1,
-    random_state=522,
-)
-hgb_search.fit(X_train, y_train, groups=groups_train)
-hgb_score = hgb_search.best_score_
-
-hgb_best = hgb_search.best_params_
-hgb_depth = hgb_best["histgradientboostingclassifier__max_depth"]
-hgb_depth_str = (
-    "no limit on tree depth (each tree is still limited to 31 leaves by default)"
-    if hgb_depth is None
-    else f"a maximum tree depth of {hgb_depth}"
-)
-hgb_iter_str = str(hgb_best["histgradientboostingclassifier__max_iter"])
-hgb_lr_str = f"{hgb_best['histgradientboostingclassifier__learning_rate']:.3f}"
-hgb_str = f"{hgb_score:.3f}"
-```
-
-The best combination used `{python} hgb_depth_str`, `{python} hgb_iter_str` trees and a learning rate of `{python} hgb_lr_str`, with a mean cross-validation balanced accuracy of `{python} hgb_str`.
+The best combination used no limit on tree depth (each tree is still limited to 31 leaves by default), 195 trees and a learning rate of 0.057, with a mean cross-validation balanced accuracy of 0.724.
 
 ## Results
 
 ### What the logistic regression learned
-
-```{python}
-FEATURE_TITLES = {
-    "year": "Year",
-    "age": "Age",
-    "team_size": "Team size",
-    "hired_staff": "Number of hired staff",
-    "peak_height_m": "Peak height",
-    "season": "Season",
-    "sex": "Sex",
-    "citizenship": "Citizenship",
-    "expedition_role": "Expedition role",
-    "hired": "Hired staff",
-    "solo": "Solo climb",
-    "expedition_oxygen": "Expedition used oxygen",
-}
-LEVEL_LABELS = {
-    "BC Manager": "base camp manager",
-    "H-A Worker": "high-altitude worker",
-    "H-A Assistant": "high-altitude assistant",
-    "Exp Doctor": "expedition doctor",
-    "Sirdar": "sirdar (head of the hired staff)",
-    "S Korea": "South Korea",
-    "S Africa": "South Africa",
-    "F": "female",
-    "M": "male",
-    "infrequent_sklearn": "other (rare levels)",
-}
-
-
-def readable_name(feature_name):
-    """Turn a name such as 'pipeline-2__season_Summer' into 'Season: Summer'."""
-    column_part = feature_name.split("__", 1)[1]
-    for column, title in FEATURE_TITLES.items():
-        if column_part in (column, f"{column}_True"):
-            return title
-        if column_part.startswith(f"{column}_"):
-            level = column_part[len(column) + 1:]
-            return f"{title}: {LEVEL_LABELS.get(level, level)}"
-    return column_part
-
-
-best_lr = lr_search.best_estimator_
-coefficients = pd.DataFrame(
-    {
-        "Feature": [readable_name(n) for n in best_lr[0].get_feature_names_out()],
-        "Coefficient": best_lr[-1].coef_[0],
-    }
-)
-coef_lookup = coefficients.set_index("Feature")["Coefficient"]
-top_coefficients = (
-    coefficients.reindex(coefficients["Coefficient"].abs().sort_values(ascending=False).index)
-    .head(10)
-    .assign(**{"Effect on chance of summiting": lambda d: np.where(d["Coefficient"] > 0, "Higher", "Lower")})
-)
-
-bc_coef_str = f"{coef_lookup['Expedition role: base camp manager']:.1f}"
-oxygen_coef_str = f"{coef_lookup['Expedition used oxygen']:.1f}"
-solo_coef_str = f"{coef_lookup['Solo climb']:.1f}"
-n_solo_str = f"{train_df['solo'].sum():,}"
-sex_gap_str = f"{abs(coef_lookup['Sex: male'] - coef_lookup['Sex: female']):.2f}"
-```
 
 @tbl-coefs lists the ten features with the largest coefficients in the best logistic regression model, fitted on the whole training set. Numeric features were standardised, so their coefficients describe the change in the log-odds of summiting for a one standard deviation increase. Each level of a categorical feature has its own coefficient, which is best read relative to the other levels of the same feature.
 
 ```{python}
 #| label: tbl-coefs
 #| tbl-cap: "The ten largest logistic regression coefficients by absolute value. Positive coefficients are linked to a higher chance of reaching the summit and negative coefficients to a lower chance."
-top_coefficients.style.hide(axis="index").format({"Coefficient": "{:.2f}"})
+import pandas as pd
+
+pd.read_csv("../results/tables/lr_top_coefficients.csv").style.hide(axis="index").format(
+    precision=2
+)
 ```
 
-The largest coefficient by far belongs to base camp managers (`{python} bc_coef_str`). None of the base camp managers in the training set reached the summit, which is expected because their job is to run base camp rather than to climb. This shows that the expedition role partly encodes whether a member intended to go to the summit at all. Expedition oxygen use has the largest positive coefficient (`{python} oxygen_coef_str`), in line with the exploratory analysis. Solo climbing also has a large positive coefficient (`{python} solo_coef_str`), but only `{python} n_solo_str` training members climbed solo, so this estimate is very uncertain. Leadership roles were linked to a higher chance of summiting than ordinary climbers, and climbing in summer to a lower chance than the other seasons. In contrast, the coefficients for female and male members differ by only `{python} sex_gap_str`, so once the other features are taken into account, sex adds little to the prediction, even though men summited somewhat more often overall (@fig-categorical).
+The largest coefficient by far belongs to base camp managers (-3.6). None of the base camp managers in the training set reached the summit, which is expected because their job is to run base camp rather than to climb. This shows that the expedition role partly encodes whether a member intended to go to the summit at all. Expedition oxygen use has the largest positive coefficient (1.7), in line with the exploratory analysis. Solo climbing also has a large positive coefficient (1.5), but only 58 training members climbed solo, so this estimate is very uncertain. Leadership roles were linked to a higher chance of summiting than ordinary climbers, and climbing in summer to a lower chance than the other seasons. In contrast, the coefficients for female and male members differ by only 0.07, so once the other features are taken into account, sex adds little to the prediction, even though men summited somewhat more often overall (@fig-categorical).
 
 ### The role of expedition oxygen use
 
 As noted in the exploratory analysis, the expedition-level oxygen indicator may be partly recorded after the climb, since an expedition that turned back early might never use the oxygen it planned to use. To see how much the model depends on it, we tuned a second logistic regression in the same way but without this feature.
 
-```{python}
-lr_no_oxygen_search = tune_logistic_regression(
-    NUMERIC + CATEGORICAL + ["hired", "solo"], ["hired", "solo"]
-)
-lr_no_oxygen_score = lr_no_oxygen_search.best_score_
-
-lr_no_oxygen_str = f"{lr_no_oxygen_score:.3f}"
-# Use the rounded scores so the drop matches the numbers shown in the text
-oxygen_drop_str = f"{round(lr_score, 3) - round(lr_no_oxygen_score, 3):.3f}"
-```
-
-Without expedition oxygen use, the best cross-validation balanced accuracy fell from `{python} lr_str` to `{python} lr_no_oxygen_str`, a drop of `{python} oxygen_drop_str`. The model therefore still predicts clearly better than the dummy baseline (`{python} dummy_str`) without this feature, but oxygen use accounts for a noticeable part of its performance. If the indicator does partly reflect what happened during the climb, the scores of the models that use it are somewhat optimistic. We keep the feature in the main models because planned oxygen use is genuinely known before an expedition sets off, and we return to this limitation in the Discussion.
+Without expedition oxygen use, the best cross-validation balanced accuracy fell from 0.682 to 0.647, a drop of 0.035. The model therefore still predicts clearly better than the dummy baseline (0.50) without this feature, but oxygen use accounts for a noticeable part of its performance. If the indicator does partly reflect what happened during the climb, the scores of the models that use it are somewhat optimistic. We keep the feature in the main models because planned oxygen use is genuinely known before an expedition sets off, and we return to this limitation in the Discussion.
 
 ### Model comparison
 
-```{python}
-def best_cv_sd(search):
-    return search.cv_results_["std_test_score"][search.best_index_]
-
-
-model_comparison = pd.DataFrame(
-    {
-        "Model": [
-            "Dummy baseline (most frequent class)",
-            "Logistic regression without expedition oxygen",
-            "Logistic regression",
-            "Gradient boosting",
-        ],
-        "Mean CV balanced accuracy": [
-            dummy_score,
-            lr_no_oxygen_score,
-            lr_score,
-            hgb_score,
-        ],
-        "SD across folds": [
-            dummy_cv["test_score"].std(),
-            best_cv_sd(lr_no_oxygen_search),
-            best_cv_sd(lr_search),
-            best_cv_sd(hgb_search),
-        ],
-    }
-)
-
-hgb_gain_str = f"{round(hgb_score, 3) - round(lr_score, 3):.3f}"
-max_sd_str = f"{model_comparison['SD across folds'].iloc[1:].max():.3f}"
-```
-
-@tbl-model-comparison summarises the cross-validation results. Both logistic regression models are far better than the dummy baseline. Gradient boosting reached a mean balanced accuracy of `{python} hgb_str`, `{python} hgb_gain_str` higher than logistic regression. This gain is larger than the variation between folds (standard deviations of at most `{python} max_sd_str` for the three real models), which suggests that the interactions and non-linear effects captured by the trees do carry real information about summit success. We therefore chose gradient boosting as our final model.
+@tbl-model-comparison summarises the cross-validation results. Both logistic regression models are far better than the dummy baseline. Gradient boosting reached a mean balanced accuracy of 0.724, 0.042 higher than logistic regression. This gain is larger than the variation between folds (standard deviations of at most 0.008 for the three real models), which suggests that the interactions and non-linear effects captured by the trees do carry real information about summit success. We therefore chose gradient boosting as our final model.
 
 ```{python}
 #| label: tbl-model-comparison
 #| tbl-cap: "Mean and standard deviation (SD) of balanced accuracy across the five grouped cross-validation folds on the training set, for each model with its best hyperparameters."
-model_comparison.style.hide(axis="index").format(
-    {"Mean CV balanced accuracy": "{:.3f}", "SD across folds": "{:.3f}"}
+pd.read_csv("../results/tables/model_comparison.csv").style.hide(axis="index").format(
+    precision=3
 )
 ```
 
@@ -600,68 +350,15 @@ model_comparison.style.hide(axis="index").format(
 
 Up to this point, every decision was made using the training set only. We then evaluated the final gradient boosting model, refitted on the whole training set with its best hyperparameters, once on the test set.
 
-```{python}
-from sklearn.metrics import balanced_accuracy_score, confusion_matrix
+On the 17,458 test members from 2,526 expeditions, none of which were seen during training, the final model reached a balanced accuracy of 0.712. This is slightly lower than its cross-validation score of 0.724. A small drop is expected, because the hyperparameters were chosen as the best of 20 combinations on the same cross-validation folds, which makes the best cross-validation score a little optimistic. The model still performs well above the dummy baseline on expeditions it has never seen.
 
-final_model = hgb_search.best_estimator_
-X_test = test_df[NUMERIC + CATEGORICAL + BINARY]
-y_test = test_df["success"]
-y_pred = final_model.predict(X_test)
+@fig-confusion shows the test set predictions in more detail. The model correctly identified 61% of the members who reached the summit and 81% of those who did not. When it predicted that a member would summit, it was right 70% of the time. The model is therefore somewhat cautious: it missed 2,860 members who did reach the summit, compared with 1,907 members who were wrongly predicted to succeed. When it predicted that a member would not summit, it was right 74% of the time.
 
-test_score = balanced_accuracy_score(y_test, y_pred)
-tn, fp, fn, tp = confusion_matrix(y_test, y_pred, labels=[False, True]).ravel()
-summit_recall = tp / (tp + fn)
-no_summit_recall = tn / (tn + fp)
-summit_precision = tp / (tp + fp)
-
-test_str = f"{test_score:.3f}"
-n_test_str = f"{len(test_df):,}"
-n_test_exp_str = f"{test_df['expedition_id'].nunique():,}"
-summit_recall_str = f"{summit_recall:.0%}"
-no_summit_recall_str = f"{no_summit_recall:.0%}"
-summit_precision_str = f"{summit_precision:.0%}"
-no_summit_precision_str = f"{tn / (tn + fn):.0%}"
-fn_str = f"{fn:,}"
-fp_str = f"{fp:,}"
-```
-
-On the `{python} n_test_str` test members from `{python} n_test_exp_str` expeditions, none of which were seen during training, the final model reached a balanced accuracy of `{python} test_str`. This is slightly lower than its cross-validation score of `{python} hgb_str`. A small drop is expected, because the hyperparameters were chosen as the best of 20 combinations on the same cross-validation folds, which makes the best cross-validation score a little optimistic. The model still performs well above the dummy baseline on expeditions it has never seen.
-
-@fig-confusion shows the test set predictions in more detail. The model correctly identified `{python} summit_recall_str` of the members who reached the summit and `{python} no_summit_recall_str` of those who did not. When it predicted that a member would summit, it was right `{python} summit_precision_str` of the time. The model is therefore somewhat cautious: it missed `{python} fn_str` members who did reach the summit, compared with `{python} fp_str` members who were wrongly predicted to succeed. When it predicted that a member would not summit, it was right `{python} no_summit_precision_str` of the time.
-
-```{python}
-#| label: fig-confusion
-#| fig-cap: "Confusion matrix of the final gradient boosting model on the test set. Each cell shows the number of test members with that combination of actual and predicted outcome."
-confusion = pd.DataFrame(
-    {
-        "Actual outcome": ["Did not summit", "Did not summit", "Summited", "Summited"],
-        "Predicted outcome": ["Did not summit", "Summited", "Did not summit", "Summited"],
-        "Members": [tn, fp, fn, tp],
-    }
-)
-outcome_order = ["Summited", "Did not summit"]
-confusion_base = alt.Chart(confusion).encode(
-    x=alt.X("Predicted outcome:N", sort=outcome_order, axis=alt.Axis(labelAngle=0)),
-    y=alt.Y("Actual outcome:N", sort=outcome_order),
-)
-confusion_cells = confusion_base.mark_rect().encode(
-    color=alt.Color("Members:Q", scale=alt.Scale(scheme="purples"), legend=None),
-    tooltip=["Actual outcome", "Predicted outcome", alt.Tooltip("Members:Q", format=",")],
-)
-confusion_text = confusion_base.mark_text(fontSize=16).encode(
-    text=alt.Text("Members:Q", format=","),
-    color=alt.condition(
-        alt.datum.Members > confusion["Members"].max() / 2,
-        alt.value("white"),
-        alt.value("black"),
-    ),
-)
-(confusion_cells + confusion_text).properties(width=300, height=220)
-```
+![Confusion matrix of the final gradient boosting model on the test set. Each cell shows the number of test members with that combination of actual and predicted outcome.](../results/figures/confusion_matrix.png){#fig-confusion width=60%}
 
 ## Discussion
 
-We asked whether information known before an expedition begins can predict whether an individual member will reach the summit. The answer is a qualified yes. Our final gradient boosting model reached a balanced accuracy of `{python} test_str` on expeditions it had never seen, well above the `{python} dummy_str` of a baseline that ignores the predictors. Pre-expedition information therefore carries real signal about summit success. At the same time, the model misclassified a substantial share of members in both outcome groups (@fig-confusion), so this information is far from enough to determine who will reach the top.
+We asked whether information known before an expedition begins can predict whether an individual member will reach the summit. The answer is a qualified yes. Our final gradient boosting model reached a balanced accuracy of 0.712 on expeditions it had never seen, well above the 0.50 of a baseline that ignores the predictors. Pre-expedition information therefore carries real signal about summit success. At the same time, the model misclassified a substantial share of members in both outcome groups (@fig-confusion), so this information is far from enough to determine who will reach the top.
 
 In the context of Himalayan climbing, this is a reasonable result. Whether a climber summits also depends on weather, route conditions, illness, fitness on the day and decisions made high on the mountain, none of which can be known in advance or are recorded in our data. What the model does show is which planning factors are most strongly linked to success. Hired status and expedition oxygen use stood out in the exploratory analysis (@fig-categorical), and expedition role and oxygen use had the largest logistic regression coefficients (@tbl-coefs). Gradient boosting improved on logistic regression (@tbl-model-comparison), which suggests that the effects of these factors depend on each other and on the peak, rather than adding up independently.
 
@@ -669,7 +366,7 @@ Many of these patterns are what we expected. Hired staff and expeditions that us
 
 Our findings have several limitations:
 
-- **Expedition oxygen use.** The expedition-level oxygen indicator may be partly recorded after the climb. Without it, the cross-validation balanced accuracy of logistic regression fell from `{python} lr_str` to `{python} lr_no_oxygen_str`, so our reported performance is likely somewhat optimistic.
+- **Expedition oxygen use.** The expedition-level oxygen indicator may be partly recorded after the climb. Without it, the cross-validation balanced accuracy of logistic regression fell from 0.682 to 0.647, so our reported performance is likely somewhat optimistic.
 - **Expedition role.** The role partly records whether a member planned to go to the summit at all. For example, no base camp manager in the training set summited. Part of the model's performance comes from recognising these roles rather than from predicting the outcome of an attempt.
 - **Data coverage.** The data end in spring 2019, before the COVID-19 pandemic and before recent changes in commercial climbing. The records are also compiled from reports by expeditions, so some details may be missing or inaccurate.
 - **Unbalanced peaks.** A few popular peaks make up most of the data, with Everest alone accounting for about a third of members. The model may perform worse on rarely climbed peaks, which we did not evaluate separately.
@@ -678,17 +375,6 @@ Our findings have several limitations:
 If developed further, a model like this could help climbers and expedition organisers set realistic expectations and see which planning choices are linked to better outcomes. It should not be used to judge individual climbers, and certainly not to decide who receives a climbing permit. Its predictions are uncertain for any single person, and features such as citizenship and sex could lead to unfair decisions if used in that way.
 
 This analysis leads to several further questions. Would adding peak identity or route, or each climber's previous expeditions, improve predictions substantially? How well does the model perform when it is restricted to members who intended to reach the summit, which would remove the shortcut provided by roles such as base camp manager? Does performance differ between popular and rarely climbed peaks? Finally, the same approach could be used to study an outcome that matters even more for safety: the risk of death or serious injury.
-
-```{python}
-#| include: false
-# The Summary at the top of the report is written by hand because it comes
-# before the code that computes the results. Stop rendering if the results
-# change so that the Summary is updated to match.
-assert len(himalaya) == 59904 and himalaya["expedition_id"].nunique() == 8420
-assert f"{test_score:.2f}" == "0.71"
-assert f"{lr_score:.2f}" == "0.68" and f"{lr_no_oxygen_score:.2f}" == "0.65"
-assert hgb_score > lr_score
-```
 
 ## References
 
