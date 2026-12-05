@@ -7,6 +7,11 @@ expeditions from 1990 onward. It then splits the data by expedition (70%
 training, 30% test) so that no expedition appears in both sets, and writes a
 small summary table of the data and the split for the report.
 
+The data is validated along the way with the checks in validate_data.py: the
+raw files before they are read, the cleaned data before the split, and the
+training set (only) after the split. A failed check stops the script with an
+error, and a less serious problem prints a warning.
+
 Example (from the root of the repository):
 
     python scripts/clean_split_data.py \
@@ -21,6 +26,7 @@ import os
 import click
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
+from validate_data import check_csv_file, validate_clean_data, validate_train_data
 
 # Member columns recorded during or after the climb. These reveal the outcome.
 LEAKY_MEMBER_COLS = [
@@ -79,6 +85,10 @@ TARGET = "success"
 )
 def main(raw_dir, write_to, results_to, seed):
     """Clean the raw data, split it by expedition and save the results."""
+    # Stop early if a raw file is missing, empty or not a comma-separated CSV.
+    for name in ["members", "expeditions", "peaks"]:
+        check_csv_file(os.path.join(raw_dir, f"{name}.csv"))
+
     members = pd.read_csv(os.path.join(raw_dir, "members.csv"))
     expeditions = pd.read_csv(os.path.join(raw_dir, "expeditions.csv"))
     peaks = pd.read_csv(os.path.join(raw_dir, "peaks.csv"))
@@ -104,11 +114,10 @@ def main(raw_dir, write_to, results_to, seed):
     )
     himalaya = himalaya[["expedition_id", "peak_name"] + FEATURES + [TARGET]]
 
-    # ------------------------------------------------------------------
-    # PART B CHECKS (1 of 2): validate the cleaned data here, before the
-    # split. File format, column names, types, missingness, duplicates,
-    # empty rows, outliers and category levels, for every column used.
-    # ------------------------------------------------------------------
+    # Validate the cleaned data before the split: column names, types,
+    # missing values, duplicates, empty rows, value ranges and category
+    # levels, for every column used.
+    validate_clean_data(himalaya)
 
     # Split by expedition, so that members of one expedition are never in
     # both sets (they share a team, a route and the weather).
@@ -122,10 +131,9 @@ def main(raw_dir, write_to, results_to, seed):
     if not set(train_df["expedition_id"]).isdisjoint(test_df["expedition_id"]):
         raise ValueError("An expedition appears in both the training and test sets.")
 
-    # ------------------------------------------------------------------
-    # PART B CHECKS (2 of 2): target distribution and the two correlation
-    # checks go here, on train_df only, so no test data leaks in.
-    # ------------------------------------------------------------------
+    # Validate the target distribution and check for unusual correlations,
+    # on the training set only, so that the test set stays unseen.
+    validate_train_data(train_df)
 
     os.makedirs(write_to, exist_ok=True)
     train_df.to_csv(os.path.join(write_to, "himalaya_train.csv"), index=False)
