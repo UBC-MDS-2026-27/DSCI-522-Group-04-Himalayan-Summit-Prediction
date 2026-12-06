@@ -72,26 +72,74 @@ You only need to do these steps once.
 
 ### Running the analysis
 
-From the root of the repository, run:
+The analysis has four steps, and each one is a script in the `scripts/`
+folder. Run them in the order below, from the root of the repository. Each
+command starts a container, runs one script inside it, and removes the
+container when the script finishes (that is what `--rm` does), so there is
+nothing to stop or clean up afterwards. Because your project folder is shared
+with the container, every file a script writes appears on your own computer.
+Each script reads the files that the previous one wrote.
 
-```bash
-docker compose run --rm analysis-env uv run quarto render analysis/himalayan-summit-prediction.qmd
-```
+1. Download the raw data. This script downloads the members, expeditions and
+   peaks tables from the TidyTuesday repository and saves them, unchanged, in
+   `data/raw/`. It needs an internet connection.
 
-This starts a container, renders the report inside it, and then removes the
-container when the render finishes (that is what `--rm` does), so there is
-nothing to stop or clean up afterwards. The render takes a few minutes (about
-3.5 minutes on an Apple silicon Mac, and possibly longer on other computers). It downloads the data again from the TidyTuesday repository, so you
-need an internet connection. Because your project folder is shared with the
-container, the results appear on your own computer: the data files in
-`data/raw/` and `data/processed/`, and the report in
-`analysis/himalayan-summit-prediction.html`.
+   ```bash
+   docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-09-22/ --write-to data/raw
+   ```
+
+2. Clean, validate and split the data. This script cleans the raw tables,
+   checks the data, splits it by expedition into a training set and a test
+   set, and saves them in `data/processed/`. It also saves a summary of the
+   split in `results/`. The checks print one warning, because some expedition
+   roles differ only in capitalisation (such as "Climber" and "climber"). This
+   is expected, and the script still finishes.
+
+   ```bash
+   docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --raw-dir data/raw --write-to data/processed --results-to results --seed 522
+   ```
+
+3. Explore the training data. This script makes the exploratory figures and
+   tables from the training set and saves them in `results/figures/` and
+   `results/tables/`.
+
+   ```bash
+   docker compose run --rm analysis-env uv run python scripts/eda.py --train-data data/processed/himalaya_train.csv --results-to results
+   ```
+
+4. Fit and evaluate the models. This script tunes and compares the models with
+   cross-validation on the training set, evaluates the final model once on the
+   test set, and saves the figures, tables and fitted model in `results/`. It
+   is the slowest step and takes about 4 minutes.
+
+   ```bash
+   docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-data data/processed/himalaya_train.csv --test-data data/processed/himalaya_test.csv --results-to results --seed 522
+   ```
+
+The `--seed` arguments make the train/test split and the model fitting give
+the same results every time. Small rounding differences between computers may
+still change the last digits in `results/tables/lr_coefficients.csv` and the
+contents of `results/models/final_model.pickle`, but not the results shown in
+the report.
 
 The file `scripts/validate_data.py` is not run on its own, so it has no
 command line arguments. It holds the data validation checks, and
 `scripts/clean_split_data.py` imports it and runs the checks while it cleans
 and splits the data. A serious problem stops the cleaning script with an
 error, and a less serious one prints a warning.
+
+### Rendering the report
+
+After the four scripts have run, render the report:
+
+```bash
+docker compose run --rm analysis-env uv run quarto render analysis/himalayan-summit-prediction.qmd
+```
+
+The report does not compute anything itself. It reads the figures and tables
+that the scripts saved in `results/`, so the render takes less than a minute.
+The rendered report is saved as `analysis/himalayan-summit-prediction.html`,
+which you can open in any web browser.
 
 ### Changing the project
 
