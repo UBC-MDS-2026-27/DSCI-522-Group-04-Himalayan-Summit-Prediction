@@ -26,15 +26,15 @@ in this repository, including any part produced with AI assistance.
 - *Drafting:* initial versions of `CONTRIBUTING.md`, `LICENSE.md`, the data
   download, cleaning and split code, and the Methods: Data text, which I then
   tested and edited. Claude also flagged a leaky oxygen column and a
-  duplicated expedition ID. 
-- *Docker and troubleshooting:* Assisted in setting up Docker Hub, the secrets and the
+  duplicated expedition ID.
+- *Docker and troubleshooting:* assisted in setting up Docker Hub, the secrets and the
   publish workflow; fixing the Windows render error; connecting Positron to
   the container.
 - *Reviewing:* checking my code of conduct, the report, the teamwork contract
   and teammates' pull requests against the milestone requirements.
 - *Testing:* guiding the Mac and Windows fresh-clone tests in Milestone 3,
   which I ran myself.
-- *Git and GitHub:* drafting issue, pull request texts. I did
+- *Git and GitHub:* drafting issue and pull request texts. I did
   all GitHub actions myself.
 
 I reviewed all AI-assisted code and text, and I am able to explain it.
