@@ -87,6 +87,12 @@ container, the results appear on your own computer: the data files in
 `data/raw/` and `data/processed/`, and the report in
 `analysis/himalayan-summit-prediction.html`.
 
+The file `scripts/validate_data.py` is not run on its own, so it has no
+command line arguments. It holds the data validation checks, and
+`scripts/clean_split_data.py` imports it and runs the checks while it cleans
+and splits the data. A serious problem stops the cleaning script with an
+error, and a less serious one prints a warning.
+
 ### Changing the project
 
 If you want to change the analysis, work inside the container with Positron,
