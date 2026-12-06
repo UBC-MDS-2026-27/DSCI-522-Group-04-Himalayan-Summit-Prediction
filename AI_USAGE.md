@@ -20,18 +20,21 @@ in this repository, including any part produced with AI assistance.
 
 **What it was used for**
 
-- *Planning:* splitting the Milestone 1 work and going through the Part B
-  steps in Milestone 2.
+- *Planning:* splitting the Milestone 1 and Milestone 3 work, going through
+  the Part B steps in Milestone 2, and checking what was left before each
+  submission.
 - *Drafting:* initial versions of `CONTRIBUTING.md`, `LICENSE.md`, the data
   download, cleaning and split code, and the Methods: Data text, which I then
   tested and edited. Claude also flagged a leaky oxygen column and a
-  duplicated expedition ID.
-- *Docker and troubleshooting:* setting up Docker Hub, the secrets and the
+  duplicated expedition ID. 
+- *Docker and troubleshooting:* Assisted in setting up Docker Hub, the secrets and the
   publish workflow; fixing the Windows render error; connecting Positron to
   the container.
 - *Reviewing:* checking my code of conduct, the report, the teamwork contract
   and teammates' pull requests against the milestone requirements.
-- *Git and GitHub:* drafting issue and pull request text. I did
+- *Testing:* guiding the Mac and Windows fresh-clone tests in Milestone 3,
+  which I ran myself.
+- *Git and GitHub:* drafting issue, pull request texts. I did
   all GitHub actions myself.
 
 I reviewed all AI-assisted code and text, and I am able to explain it.
@@ -46,6 +49,8 @@ I did not use an instruction file.
 - "Help me review my data tasks: download, join, drop the leaky columns,
   and do a grouped train/test split by expedition."
 - "Check the milestone requirements and see if we have met everything."
+- "Give me Milestone 3 as 4 splits, I'll let members choose."
+- "Help me review this pull request against the Part B requirements."
 - "Grammar check. Flag inconsistent punctuation"
 
 ### Harshil Sharma
