@@ -6,9 +6,20 @@ All notable changes to this project are listed here.
 
 ### Feedback from TAs
 
+- **TA, Milestone 2 (GitHub flow and issues):** some issues (#18–22) and a
+  pull request (#23) were created with an AI tool. As a team, we made the AI
+  rule in CONTRIBUTING.md more specific: AI tools have no access to GitHub,
+  and only people open, comment on, review and merge issues and pull requests.
+  ([#100](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/100))
+
 ### Feedback from peer review
 
 - **Peer review (reviewer: @nidhidanda28):** Python code was visible in the
   rendered report, and `import pandas as pd` appeared twice. Hid all code
   with `execute: echo: false` and added a table of contents.
   ([#81](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/pull/81))
+
+- **Peer review (reviewer: @nidhidanda28):** the report's author list had no
+  affiliations. Added "Master of Data Science, University of British
+  Columbia" for each author in the report header.
+  ([#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/pull/99))
