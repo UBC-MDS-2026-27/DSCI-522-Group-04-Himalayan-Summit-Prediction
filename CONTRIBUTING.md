@@ -266,15 +266,26 @@ before you submit or review a pull request.
 
 **Not allowed:**
 
-- Issues, pull requests, and pull request reviews must be opened, written, and
-  approved by a person, not by an AI agent or chatbot. Only human reviewers may
-  approve and merge pull requests.
+- Issues, issue comments, pull requests, and pull request reviews must be
+  opened, written, closed, approved and merged by a person, not by an AI agent
+  or chatbot.
+- Do not give AI tools access to this repository on GitHub. Do not connect
+  them to your GitHub account (for example through the `gh` command-line tool,
+  a GitHub token or a GitHub connector), and do not let them run `git push` or
+  any command that creates, edits, comments on, closes or merges an issue or
+  pull request.
 - Do not submit AI-generated code or text that you do not understand or have
   not checked.
 - Do not add references suggested by an AI tool without confirming that the
   source exists and supports the claim it is cited for.
 - Do not paste passwords, access tokens, or other private information into AI
   tools.
+
+**Why this rule is strict:** GitHub issues and pull requests are how our team
+communicates and reviews each other's work, so they should always come from a
+person. As a team, we agreed to the rules above to make this clear. When
+reviewing, please flag any issue, comment or pull request that looks like it
+was created by an AI tool.
 
 **Disclosure:** If you used generative AI for a contribution, say so in the
 pull request description, naming the tool and briefly describing what you used

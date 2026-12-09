@@ -6,6 +6,12 @@ All notable changes to this project are listed here.
 
 ### Feedback from TAs
 
+- **TA, Milestone 2 (GitHub flow and issues):** some issues (#18–22) and a
+  pull request (#23) were created with an AI tool. As a team, we made the AI
+  rule in CONTRIBUTING.md more specific: AI tools have no access to GitHub,
+  and only people open, comment on, review and merge issues and pull requests.
+  ([#100](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/100))
+
 ### Feedback from peer review
 
 - **Peer review (reviewer: @nidhidanda28):** Python code was visible in the
