@@ -23,3 +23,11 @@ All notable changes to this project are listed here.
   affiliations. Added "Master of Data Science, University of British
   Columbia" for each author in the report header.
   ([#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/pull/99))
+
+- **Peer review (reviewer: @sarika020):** expedition roles that differ
+  only in capitalisation (such as "Climber" and "climber") were treated
+  as separate levels, which also caused a data validation warning. The
+  cleaning script now puts every role in lowercase, so they merge into
+  one level (255 role levels became 248), and the README note and
+  report text about the warning were removed or updated.
+  ([#102](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/102))
