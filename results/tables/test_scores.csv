@@ -1,8 +1,0 @@
-Metric,Value
-Test members,17458
-Test expeditions,2526
-Balanced accuracy,0.712
-Recall for members who summited,0.614
-Recall for members who did not summit,0.81
-Precision when predicting summit,0.705
-Precision when predicting no summit,0.74
