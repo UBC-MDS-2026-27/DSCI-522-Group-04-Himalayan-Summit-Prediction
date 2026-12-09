@@ -137,8 +137,8 @@ def main(raw_dir, write_to, results_to, seed):
     train_df.to_csv(os.path.join(write_to, "himalaya_train.csv"), index=False)
     test_df.to_csv(os.path.join(write_to, "himalaya_test.csv"), index=False)
 
-    # Size of the full data set and of each split, for the report's
-    # Methods section.
+    # Size of the full data set and of each split, and the share of rows that
+    # are exact duplicates of another row, for the report's Methods section.
     splits = {"all": himalaya, "train": train_df, "test": test_df}
     summary = pd.DataFrame(
         {
@@ -146,6 +146,7 @@ def main(raw_dir, write_to, results_to, seed):
             "members": [len(df) for df in splits.values()],
             "expeditions": [df["expedition_id"].nunique() for df in splits.values()],
             "peaks": [df["peak_name"].nunique() for df in splits.values()],
+            "duplicate_share": [df.duplicated().mean() for df in splits.values()],
         }
     )
     os.makedirs(results_to, exist_ok=True)

@@ -58,23 +58,20 @@ Members of the same expedition share a team, a route, weather and a leader, so t
 ```{python}
 import sys
 
-import pandas as pd
-
 # The limits used in the text below are read from the validation code itself.
 sys.path.append("../scripts")
 import validate_data as vd
 
-train_df = pd.read_csv("../data/processed/himalaya_train.csv")
 max_missing = f"{vd.MAX_MISSING:.0%}"
 max_duplicates = f"{vd.MAX_DUPLICATES:.0%}"
 max_correlation = f"{vd.MAX_CORRELATION}"
 rate_low, rate_high = (f"{rate:.0%}" for rate in vd.SUCCESS_RATE_RANGE)
 age_low, age_high = vd.AGE_RANGE
 height_low, height_high = (f"{height:,}" for height in vd.PEAK_HEIGHT_RANGE)
-duplicate_share = f"{train_df.duplicated().mean():.0%}"
+duplicate_share = f"{split_summary.loc['all', 'duplicate_share']:.0%}"
 ```
 
-Before the data is used, `scripts/clean_split_data.py` checks it with the rules in `scripts/validate_data.py`, written with the pandera package. The script first confirms that each raw file is a non-empty, comma-separated CSV file. Before the split, it checks that every column of the cleaned data has the expected name and type, that no row is empty, that values fall in plausible ranges (for example, ages between `{python} age_low` and `{python} age_high` and peak heights between `{python} height_low` and `{python} height_high` metres), and that season and sex take only their known levels. After the split, it checks the training set only, so that the test set stays unseen: both outcomes must be present, and no feature may have an absolute correlation above `{python} max_correlation` with the target, which would suggest that the outcome had leaked into a feature. These problems would make the data unusable or the model misleading, so they stop the script. Less serious problems only print a warning, because the analysis can still run: more than `{python} max_missing` missing values in age, citizenship or expedition role (which the modelling pipeline imputes), a success rate outside `{python} rate_low` to `{python} rate_high`, two features with an absolute correlation above `{python} max_correlation`, or category levels that differ only in capitalisation. Exact duplicate rows are allowed for up to `{python} max_duplicates` of the data, because the cleaned data has no member identifier, so two members of one expedition with the same age, sex, citizenship and role look identical. In the training set, about `{python} duplicate_share` of rows are like this. The current data passes every check, with one warning: some expedition roles differ only in capitalisation, such as "Climber" and "climber".
+Before the data is used, `scripts/clean_split_data.py` checks it with the rules in `scripts/validate_data.py`, written with the pandera package. The script first confirms that each raw file is a non-empty, comma-separated CSV file. Before the split, it checks that every column of the cleaned data has the expected name and type, that no row is empty, that values fall in plausible ranges (for example, ages between `{python} age_low` and `{python} age_high` and peak heights between `{python} height_low` and `{python} height_high` metres), and that season and sex take only their known levels. After the split, it checks the training set only, so that the test set stays unseen: both outcomes must be present, and no feature may have an absolute correlation above `{python} max_correlation` with the target, which would suggest that the outcome had leaked into a feature. These problems would make the data unusable or the model misleading, so they stop the script. Less serious problems only print a warning, because the analysis can still run: more than `{python} max_missing` missing values in age, citizenship or expedition role (which the modelling pipeline imputes), a success rate outside `{python} rate_low` to `{python} rate_high`, two features with an absolute correlation above `{python} max_correlation`, or category levels that differ only in capitalisation. Exact duplicate rows are allowed for up to `{python} max_duplicates` of the data, because the cleaned data has no member identifier, so two members of one expedition with the same age, sex, citizenship and role look identical. About `{python} duplicate_share` of rows are like this. The current data passes every check, with one warning: some expedition roles differ only in capitalisation, such as "Climber" and "climber".
 
 ### Exploratory data analysis
 
