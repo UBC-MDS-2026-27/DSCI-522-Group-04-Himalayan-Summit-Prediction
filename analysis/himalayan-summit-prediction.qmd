@@ -1,6 +1,21 @@
 ---
 title: "Predicting Summit Success in the Nepal Himalaya from Pre-Expedition Information"
-author: "Rohan Chakkadath, Laith Saeed, Evan Pai, Harshil Sharma"
+author:
+  - name: Rohan Chakkadath
+    affiliations:
+      - ref: mds
+  - name: Laith Saeed
+    affiliations:
+      - ref: mds
+  - name: Evan Pai
+    affiliations:
+      - ref: mds
+  - name: Harshil Sharma
+    affiliations:
+      - ref: mds
+affiliations:
+  - id: mds
+    name: Master of Data Science, University of British Columbia
 format:
   html:
     toc: true
