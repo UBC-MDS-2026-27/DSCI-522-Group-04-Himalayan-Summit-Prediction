@@ -8,6 +8,7 @@ format:
 execute:
   echo: false
 jupyter: python3
+bibliography: references.bib
 ---
 
 ## Summary
@@ -16,9 +17,9 @@ We asked whether information known before a Himalayan expedition sets off can pr
 
 ## Introduction
 
-Climbing in the Nepal Himalaya has grown into a commercial industry. Guided expeditions now take paying clients up some of the highest mountains in the world, supported by hired guides and high-altitude workers, many of whom are Sherpa. The risks of this work are serious and unevenly shared: about one third of all deaths on Everest have been Sherpa climbers (Preiss 2018). Climbers, the agencies that organise expeditions and the authorities that issue climbing permits all make important decisions before an expedition sets off, such as which peak to attempt, in which season, with how large a team and with how much hired support. Knowing how strongly these choices are linked to reaching the summit could help climbers set realistic expectations and help organisers plan their expeditions.
+Climbing in the Nepal Himalaya has grown into a commercial industry. Guided expeditions now take paying clients up some of the highest mountains in the world, supported by hired guides and high-altitude workers, many of whom are Sherpa. The risks of this work are serious and unevenly shared: about one third of all deaths on Everest have been Sherpa climbers [@preiss2018]. Climbers, the agencies that organise expeditions and the authorities that issue climbing permits all make important decisions before an expedition sets off, such as which peak to attempt, in which season, with how large a team and with how much hired support. Knowing how strongly these choices are linked to reaching the summit could help climbers set realistic expectations and help organisers plan their expeditions.
 
-In this project we ask whether information known before an expedition begins can predict whether an individual climber will reach the summit. We treat this as a binary classification problem in which each observation is one expedition member and the target is whether that member summited. The predictors describe the climber (age, sex, citizenship, role on the team and whether they were hired staff), the expedition (year, season, team size, number of hired staff and whether the expedition used supplemental oxygen) and the peak (its height). We use the Himalayan Database (Hawley and Salisbury 2020), which records expeditions to more than 465 peaks in the Nepal Himalaya from 1905 to spring 2019, in the version prepared for the TidyTuesday project (TidyTuesday 2020).
+In this project we ask whether information known before an expedition begins can predict whether an individual climber will reach the summit. We treat this as a binary classification problem in which each observation is one expedition member and the target is whether that member summited. The predictors describe the climber (age, sex, citizenship, role on the team and whether they were hired staff), the expedition (year, season, team size, number of hired staff and whether the expedition used supplemental oxygen) and the peak (its height). We use the Himalayan Database [@hawley2020], which records expeditions to more than 465 peaks in the Nepal Himalaya from 1905 to spring 2019, in the version prepared for the TidyTuesday project [@tidytuesday2020].
 
 ## Methods
 
@@ -58,7 +59,7 @@ Before the data is used, `scripts/clean_split_data.py` checks it with the rules 
 
 ### Exploratory data analysis
 
-We explored the training set only, so that nothing about the test set influenced our choices of features, preprocessing or evaluation metric. The script `scripts/eda.py` makes every figure in this section with Altair (VanderPlas et al. 2018) and NumPy (Harris et al. 2020), and saves the figures and the tables behind them in the `results/` folder.
+We explored the training set only, so that nothing about the test set influenced our choices of features, preprocessing or evaluation metric. The script `scripts/eda.py` makes every figure in this section with Altair [@vanderplas2018] and NumPy [@harris2020], and saves the figures and the tables behind them in the `results/` folder.
 
 ```{python}
 class_balance = pd.read_csv("../results/tables/eda_class_balance.csv").set_index(
@@ -90,7 +91,7 @@ Finally, @fig-peaks shows that the data are dominated by a few popular peaks. Ev
 
 We used twelve predictors: five numeric features (year, age, team size, number of hired staff and peak height), four categorical features (season, sex, citizenship and expedition role) and three binary features (whether the member was hired staff, whether they climbed solo and whether the expedition used supplemental oxygen). The expedition identifier and peak name were not used as predictors.
 
-All preprocessing was done inside a scikit-learn (Pedregosa et al. 2011) pipeline, so that during cross-validation (CV) each step was fitted only on the training folds and nothing was learned from the fold being scored. Numeric features were imputed with the median, because age is missing for about 3% of training members and its distribution is slightly right-skewed, and then standardised so that their scales are comparable. Missing citizenship and expedition role values were replaced with an "Unknown" level. Citizenship has close to 200 levels and expedition role more than 250, most of them very rare. Rather than choosing the levels to keep by hand, we one-hot encoded these features and grouped every level seen fewer than 100 times in the training data into a single "infrequent" level. This keeps the common countries and roles while preventing the model from fitting noise in levels with only a handful of members. The binary features were encoded as a single indicator each.
+All preprocessing was done inside a scikit-learn [@pedregosa2011] pipeline, so that during cross-validation (CV) each step was fitted only on the training folds and nothing was learned from the fold being scored. Numeric features were imputed with the median, because age is missing for about 3% of training members and its distribution is slightly right-skewed, and then standardised so that their scales are comparable. Missing citizenship and expedition role values were replaced with an "Unknown" level. Citizenship has close to 200 levels and expedition role more than 250, most of them very rare. Rather than choosing the levels to keep by hand, we one-hot encoded these features and grouped every level seen fewer than 100 times in the training data into a single "infrequent" level. This keeps the common countries and roles while preventing the model from fitting noise in levels with only a handful of members. The binary features were encoded as a single indicator each.
 
 Because members of the same expedition share conditions that strongly affect their outcomes, we used grouped 5-fold cross-validation with the expedition as the group, for the same reason that we split the training and test sets by expedition. Every model was evaluated with balanced accuracy, as justified in the exploratory analysis. Because the expedition oxygen indicator may be partly recorded after the climb, we also refitted the logistic regression without it, to measure how much the model relies on this feature.
 
@@ -162,7 +163,7 @@ We asked whether information known before an expedition begins can predict wheth
 
 In the context of Himalayan climbing, this is a reasonable result. Whether a climber summits also depends on weather, route conditions, illness, fitness on the day and decisions made high on the mountain, none of which can be known in advance or are recorded in our data. What the model does show is which planning factors are most strongly linked to success. Hired status and expedition oxygen use stood out in the exploratory analysis (@fig-categorical), and expedition role and oxygen use had the largest logistic regression coefficients (@tbl-coefs). Gradient boosting improved on logistic regression (@tbl-model-comparison), which suggests that the effects of these factors depend on each other and on the peak, rather than adding up independently.
 
-Many of these patterns are what we expected. Hired staff and expeditions that use supplemental oxygen are central to commercial climbing on the highest peaks, and we expected them to be linked to success. The higher success rates of younger members and of more recent years in our exploratory analysis (@fig-numeric) are consistent with earlier work on Everest, which found that success rates roughly doubled between 1990-2005 and 2006-2019 and that success declines with age after about 40 (Huey et al. 2020). The same study found nearly identical success rates for women and men on Everest, which agrees with our finding that sex adds little to the prediction once the other features are taken into account. We were more surprised that peak height on its own separated the outcomes so poorly, and that peaks of almost the same height had very different success rates (@fig-peaks). This points to route difficulty and the level of commercial support on each peak as important factors that our features capture only indirectly.
+Many of these patterns are what we expected. Hired staff and expeditions that use supplemental oxygen are central to commercial climbing on the highest peaks, and we expected them to be linked to success. The higher success rates of younger members and of more recent years in our exploratory analysis (@fig-numeric) are consistent with earlier work on Everest, which found that success rates roughly doubled between 1990-2005 and 2006-2019 and that success declines with age after about 40 [@huey2020]. The same study found nearly identical success rates for women and men on Everest, which agrees with our finding that sex adds little to the prediction once the other features are taken into account. We were more surprised that peak height on its own separated the outcomes so poorly, and that peaks of almost the same height had very different success rates (@fig-peaks). This points to route difficulty and the level of commercial support on each peak as important factors that our features capture only indirectly.
 
 Our findings have several limitations:
 
@@ -178,16 +179,5 @@ This analysis leads to several further questions. Would adding peak identity or 
 
 ## References
 
-Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. Nature, 585, 357-362. https://doi.org/10.1038/s41586-020-2649-2
-
-Hawley, E. and Salisbury, R. (2020). The Himalayan Database. https://www.himalayandatabase.com/
-
-Huey, R. B., Carroll, C., Salisbury, R., and Wang, J.-L. (2020). Mountaineers on Mount Everest: Effects of age, sex, experience, and crowding on rates of success and death. PLOS ONE, 15(8), e0236919. https://doi.org/10.1371/journal.pone.0236919
-
-Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830. https://jmlr.org/papers/v12/pedregosa11a.html
-
-Preiss, D. (2018, April 14). One-third of Everest deaths are Sherpa climbers. NPR. https://www.npr.org/sections/parallels/2018/04/14/599417489/one-third-of-everest-deaths-are-sherpa-climbers
-
-TidyTuesday (2020). Himalayan Climbing Expeditions. https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-09-22
-
-VanderPlas, J., Granger, B. E., Heer, J., et al. (2018). Altair: Interactive statistical visualizations for Python. Journal of Open Source Software, 3(32), 1057. https://doi.org/10.21105/joss.01057
+::: {#refs}
+:::
