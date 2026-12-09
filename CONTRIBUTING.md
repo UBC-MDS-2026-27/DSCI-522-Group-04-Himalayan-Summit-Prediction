@@ -196,16 +196,19 @@ image tag directly to the branch, and branch protection would block it.
 ### Republishing the report
 
 The report on GitHub Pages is a copy of the rendered report, served from the
-`docs/` folder on `main`. Each time you re-render the report, copy it into
-`docs/` again and include it in your pull request:
+`docs/` folder on `main`. Each time you change the analysis or the report,
+publish it again in the container's Terminal and include it in your pull
+request:
 
 ```bash
-uv run quarto render analysis/himalayan-summit-prediction.qmd
-cp analysis/himalayan-summit-prediction.html docs/index.html
+make publish
 ```
 
-Commit both `analysis/himalayan-summit-prediction.html` and
-`docs/index.html`. Do not delete `docs/.nojekyll`, which tells GitHub Pages to
+This reruns any step whose script or input files have changed, renders the
+report, and copies it to `docs/index.html`. Commit only `docs/index.html`. The
+data, the files in `results/` and `analysis/himalayan-summit-prediction.html`
+are made by the analysis, so they are not committed (they are listed in
+`.gitignore`). Do not delete `docs/.nojekyll`, which tells GitHub Pages to
 serve the file as it is. After your pull request is merged, check that
 <https://ubc-mds-2026-27.github.io/DSCI-522-Group4/> shows the updated report.
 
@@ -236,7 +239,8 @@ Please check that:
 - any new dependencies have been added with `uv add --bounds exact`, and the
   new image tag is in `docker-compose.yml`
 - if you re-rendered the report, `docs/index.html` has been updated too
-- data is downloaded and processed by code, not added to the repository by hand
+- data is downloaded and processed by code, not added to the repository by hand,
+  and no files made by `make all` are committed, except `docs/index.html`
 - no drafts, scratch files, or system files (e.g., `.DS_Store`) are included
 
 ### Commit messages

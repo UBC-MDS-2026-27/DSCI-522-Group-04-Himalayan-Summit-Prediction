@@ -20,3 +20,9 @@ __pycache__/
 .idea/
 #Rhistory
 .Rhistory
+
+# Made by the analysis: run `make all` to recreate them
+data/raw/
+data/processed/
+results/
+analysis/himalayan-summit-prediction.html
