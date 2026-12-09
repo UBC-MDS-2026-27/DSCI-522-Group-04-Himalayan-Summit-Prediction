@@ -72,6 +72,8 @@ MAX_MISSING = 0.05  # largest share of missing values allowed before a warning
 MAX_DUPLICATES = 0.10  # largest share of exact duplicate rows allowed
 SUCCESS_RATE_RANGE = (0.30, 0.60)  # expected share of successful members
 MAX_CORRELATION = 0.9  # largest absolute correlation allowed
+AGE_RANGE = (0, 100)  # plausible ages, in years
+PEAK_HEIGHT_RANGE = (5000, 8850)  # plausible peak heights, in metres
 
 
 def _missing_share_check(max_share=MAX_MISSING):
@@ -151,7 +153,7 @@ clean_schema = pa.DataFrameSchema(
         "sex": pa.Column(str, pa.Check.isin(SEXES), nullable=False),
         "age": pa.Column(
             float,
-            [pa.Check.between(0, 100), _missing_share_check()],
+            [pa.Check.between(*AGE_RANGE), _missing_share_check()],
             nullable=True,
         ),
         "citizenship": pa.Column(
@@ -179,7 +181,9 @@ clean_schema = pa.DataFrameSchema(
         "team_size": pa.Column(int, pa.Check.between(0, 100), nullable=False),
         "hired_staff": pa.Column(int, pa.Check.between(0, 100), nullable=False),
         "expedition_oxygen": pa.Column(bool, nullable=False),
-        "peak_height_m": pa.Column(float, pa.Check.between(5000, 8850), nullable=False),
+        "peak_height_m": pa.Column(
+            float, pa.Check.between(*PEAK_HEIGHT_RANGE), nullable=False
+        ),
         TARGET: pa.Column(bool, nullable=False),
     },
     checks=[
