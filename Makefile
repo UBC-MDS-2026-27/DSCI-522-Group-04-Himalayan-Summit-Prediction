@@ -46,7 +46,7 @@ $(RAW_DATA) &: scripts/download_data.py
 
 # 2. Clean, validate and split the data by expedition, and save a summary of
 #    the split for the report.
-$(PROCESSED_DATA) $(SPLIT_SUMMARY) &: $(RAW_DATA) scripts/clean_split_data.py scripts/validate_data.py
+$(PROCESSED_DATA) $(SPLIT_SUMMARY) &: $(RAW_DATA) scripts/clean_split_data.py scripts/validate_data.py src/split_by_group.py
 	uv run python scripts/clean_split_data.py \
 		--raw-dir data/raw \
 		--write-to data/processed \

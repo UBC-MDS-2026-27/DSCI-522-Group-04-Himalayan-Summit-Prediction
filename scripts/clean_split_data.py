@@ -22,11 +22,14 @@ Example (from the root of the repository):
 """
 
 import os
+import sys
 
 import click
 import pandas as pd
-from sklearn.model_selection import GroupShuffleSplit
 from validate_data import check_csv_file, validate_clean_data, validate_train_data
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.split_by_group import split_by_group
 
 # Member columns recorded during or after the climb. These reveal the outcome.
 LEAKY_MEMBER_COLS = [
@@ -121,12 +124,7 @@ def main(raw_dir, write_to, results_to, seed):
 
     # Split by expedition, so that members of one expedition are never in
     # both sets (they share a team, a route and the weather).
-    splitter = GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=seed)
-    train_idx, test_idx = next(
-        splitter.split(himalaya, groups=himalaya["expedition_id"])
-    )
-    train_df = himalaya.iloc[train_idx]
-    test_df = himalaya.iloc[test_idx]
+    train_df, test_df = split_by_group(himalaya, "expedition_id", 0.3, seed=seed)
 
     if not set(train_df["expedition_id"]).isdisjoint(test_df["expedition_id"]):
         raise ValueError("An expedition appears in both the training and test sets.")
