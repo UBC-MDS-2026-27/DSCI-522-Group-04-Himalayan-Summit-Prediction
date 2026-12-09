@@ -72,52 +72,37 @@ You only need to do these steps once.
 
 ### Running the analysis
 
-The analysis has four steps, and each one is a script in the `scripts/`
-folder. Run them in the order below, from the root of the repository. Each
-command starts a container, runs one script inside it, and removes the
-container when the script finishes (that is what `--rm` does), so there is
-nothing to stop or clean up afterwards. Because your project folder is shared
-with the container, every file a script writes appears on your own computer.
-Each script reads the files that the previous one wrote.
+The whole analysis runs with one command. From the root of the repository, run:
 
-1. Download the raw data. This script downloads the members, expeditions and
-   peaks tables from the TidyTuesday repository and saves them, unchanged, in
-   `data/raw/`. It needs an internet connection.
+```bash
+docker compose run --rm analysis-env make all
+```
 
-   ```bash
-   docker compose run --rm analysis-env uv run python scripts/download_data.py --url https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-09-22/ --write-to data/raw
-   ```
+This starts a container, runs the analysis inside it, and removes the
+container when it finishes (that is what `--rm` does). The command reads the
+[`Makefile`](Makefile), which runs the four scripts in the `scripts/` folder
+in order and then renders the report. First, it downloads the raw data from
+the TidyTuesday repository into `data/raw/`, so you need an internet
+connection. It then cleans, validates and splits the data into a training set
+and a test set in `data/processed/`. Next, it makes the exploratory figures
+and tables and fits and evaluates the models, saving their figures, tables and
+fitted model in `results/`. Finally, it renders the report as
+`analysis/himalayan-summit-prediction.html` and copies it to
+`docs/index.html`, which GitHub Pages publishes. The first run takes about
+4 minutes on an Apple silicon Mac, most of it for fitting the models.
 
-2. Clean, validate and split the data. This script cleans the raw tables,
-   checks the data, splits it by expedition into a training set and a test
-   set, and saves them in `data/processed/`. It also saves a summary of the
-   split in `results/`. The checks print one warning, because some expedition
-   roles differ only in capitalisation (such as "Climber" and "climber"). This
-   is expected, and the script still finishes.
+Because your project folder is shared with the container, every file the
+analysis makes appears on your own computer. Make only reruns a step when its
+script or its input files have changed, so if you run `make all` again
+without changing anything, it does nothing. If you change one script, only
+that step and the steps after it run again.
 
-   ```bash
-   docker compose run --rm analysis-env uv run python scripts/clean_split_data.py --raw-dir data/raw --write-to data/processed --results-to results --seed 522
-   ```
+The data validation checks print one warning, because some expedition roles
+differ only in capitalisation (such as "Climber" and "climber"). This is
+expected, and the analysis still finishes.
 
-3. Explore the training data. This script makes the exploratory figures and
-   tables from the training set and saves them in `results/figures/` and
-   `results/tables/`.
-
-   ```bash
-   docker compose run --rm analysis-env uv run python scripts/eda.py --train-data data/processed/himalaya_train.csv --results-to results
-   ```
-
-4. Fit and evaluate the models. This script tunes and compares the models with
-   cross-validation on the training set, evaluates the final model once on the
-   test set, and saves the figures, tables and fitted model in `results/`. It
-   is the slowest step and takes about 4 minutes.
-
-   ```bash
-   docker compose run --rm analysis-env uv run python scripts/fit_evaluate_model.py --train-data data/processed/himalaya_train.csv --test-data data/processed/himalaya_test.csv --results-to results --seed 522
-   ```
-
-The `--seed` arguments make the train/test split and the model fitting give
-the same results every time. Small rounding differences between computers may
+The Makefile gives the scripts a fixed random seed, so the train/test split
+and the model fitting give the same results every time. Small rounding differences between computers may
 still change the last digits in `results/tables/lr_coefficients.csv` and the
 contents of `results/models/final_model.pickle`, but not the results shown in
 the report.
@@ -128,18 +113,18 @@ command line arguments. It holds the data validation checks, and
 and splits the data. A serious problem stops the cleaning script with an
 error, and a less serious one prints a warning.
 
-### Rendering the report
+### Starting again from scratch
 
-After the four scripts have run, render the report:
+To delete everything the analysis made (the data, the results and the
+rendered report), run:
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render analysis/himalayan-summit-prediction.qmd
+docker compose run --rm analysis-env make clean
 ```
 
-The report does not compute anything itself. It reads the figures and tables
-that the scripts saved in `results/`, so the render takes less than a minute.
-The rendered report is saved as `analysis/himalayan-summit-prediction.html`,
-which you can open in any web browser.
+The next `make all` then runs every step again from the beginning. The
+published report in `docs/` is kept, because GitHub Pages serves it from
+there, and the next `make all` replaces it.
 
 ### Changing the project
 
