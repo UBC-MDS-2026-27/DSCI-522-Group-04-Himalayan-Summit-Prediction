@@ -116,6 +116,9 @@ def main(raw_dir, write_to, results_to, seed):
         .query("year >= 1990 and season != 'Unknown'")
     )
     himalaya = himalaya[["expedition_id", "peak_name"] + FEATURES + [TARGET]]
+    # Some roles differ only in capitalisation or spacing (for example
+    # "Climber" and "climber"), so put every role in lowercase to merge them.
+    himalaya["expedition_role"] = himalaya["expedition_role"].str.strip().str.lower()
 
     # Validate the cleaned data before the split: column names, types,
     # missing values, duplicates, empty rows, value ranges and category
