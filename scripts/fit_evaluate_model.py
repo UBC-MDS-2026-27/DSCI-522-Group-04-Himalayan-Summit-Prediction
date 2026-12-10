@@ -72,11 +72,11 @@ FEATURE_TITLES = {
     "expedition_oxygen": "Expedition used oxygen",
 }
 LEVEL_LABELS = {
-    "BC Manager": "base camp manager",
-    "H-A Worker": "high-altitude worker",
-    "H-A Assistant": "high-altitude assistant",
-    "Exp Doctor": "expedition doctor",
-    "Sirdar": "sirdar (head of the hired staff)",
+    "bc manager": "base camp manager",
+    "h-a worker": "high-altitude worker",
+    "h-a assistant": "high-altitude assistant",
+    "exp doctor": "expedition doctor",
+    "sirdar": "sirdar (head of the hired staff)",
     "S Korea": "South Korea",
     "S Africa": "South Africa",
     "F": "female",

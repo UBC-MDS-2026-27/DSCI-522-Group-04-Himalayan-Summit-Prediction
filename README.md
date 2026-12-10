@@ -97,10 +97,6 @@ script or its input files have changed, so if you run `make all` again
 without changing anything, it does nothing. If you change one script, only
 that step and the steps after it run again.
 
-The data validation checks print one warning, because some expedition roles
-differ only in capitalisation (such as "Climber" and "climber"). This is
-expected, and the analysis still finishes.
-
 The Makefile gives the scripts a fixed random seed, so the train/test split
 and the model fitting give the same results every time. Small rounding differences between computers may
 still change the last digits in `results/tables/lr_coefficients.csv` and the

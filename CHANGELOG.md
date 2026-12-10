@@ -31,3 +31,11 @@ All notable changes to this project are listed here.
   and that the data do not record which members intended to summit.
   ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
   [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/104))
+  
+- **Peer review (reviewer: @sarika020):** expedition roles that differ
+  only in capitalisation (such as "Climber" and "climber") were treated
+  as separate levels, which also caused a data validation warning. The
+  cleaning script now puts every role in lowercase, so they merge into
+  one level (255 role levels became 248), and the README note and
+  report text about the warning were removed or updated.
+  ([#102](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/102))
