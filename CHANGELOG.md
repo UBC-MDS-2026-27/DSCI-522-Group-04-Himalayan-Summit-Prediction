@@ -24,6 +24,14 @@ All notable changes to this project are listed here.
   Columbia" for each author in the report header.
   ([#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/pull/99))
 
+- **Peer review (reviewer: @dimayac3):** the report did not explain why
+  members who do not plan to summit, such as base camp managers, are kept in
+  the analysis. Added a paragraph to Methods: Data explaining that we keep
+  every expedition member because their role is known before the expedition,
+  and that the data do not record which members intended to summit.
+  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
+  [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/104))
+  
 - **Peer review (reviewer: @sarika020):** expedition roles that differ
   only in capitalisation (such as "Climber" and "climber") were treated
   as separate levels, which also caused a data validation warning. The
