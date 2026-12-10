@@ -26,9 +26,10 @@ import sys
 
 import click
 import pandas as pd
-from validate_data import check_csv_file, validate_clean_data, validate_train_data
+from validate_data import validate_clean_data, validate_train_data
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.check_csv_file import check_csv_file
 from src.split_by_group import split_by_group
 
 # Member columns recorded during or after the climb. These reveal the outcome.

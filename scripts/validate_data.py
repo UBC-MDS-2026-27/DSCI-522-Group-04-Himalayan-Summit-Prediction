@@ -3,7 +3,8 @@
 This module holds the checks that ``clean_split_data.py`` runs on the data
 before it is used for analysis. There are three groups of checks:
 
-1. ``check_csv_file`` runs on each raw file before it is read.
+1. ``check_csv_file`` (in ``src/check_csv_file.py``) runs on each raw file
+   before it is read.
 2. ``validate_clean_data`` runs on the cleaned data before the split.
 3. ``validate_train_data`` runs on the training set only, after the split,
    so that no information from the test set is used.
@@ -44,8 +45,6 @@ no member identifier, so two members of the same expedition with the same
 age, sex, citizenship and role look identical. About 6% of rows are like this.
 A much larger share would mean that a join went wrong and repeated rows.
 """
-
-import os
 
 import numpy as np
 import pandas as pd
@@ -246,34 +245,6 @@ train_schema = pa.DataFrameSchema(
         ),
     ],
 )
-
-
-def check_csv_file(path):
-    """Stop if ``path`` is not a non-empty, comma-separated .csv file.
-
-    Parameters
-    ----------
-    path : str
-        Path to a raw data file.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the file does not exist.
-    ValueError
-        If the file is not a .csv file, is empty, or its header is not
-        separated by commas.
-    """
-    if not os.path.isfile(path):
-        raise FileNotFoundError(f"{path} does not exist.")
-    if not path.lower().endswith(".csv"):
-        raise ValueError(f"{path} is not a .csv file.")
-    if os.path.getsize(path) == 0:
-        raise ValueError(f"{path} is empty.")
-    with open(path, encoding="utf-8") as file:
-        header = file.readline()
-    if "," not in header:
-        raise ValueError(f"The header of {path} is not separated by commas.")
 
 
 def validate_clean_data(df):
