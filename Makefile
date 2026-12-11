@@ -61,7 +61,7 @@ $(EDA_RESULTS) &: data/processed/himalaya_train.csv scripts/eda.py src/success_r
 
 # 4. Tune, compare and evaluate the models, and save their figures, tables
 #    and the fitted final model.
-$(MODEL_RESULTS) &: $(PROCESSED_DATA) scripts/fit_evaluate_model.py
+$(MODEL_RESULTS) &: $(PROCESSED_DATA) scripts/fit_evaluate_model.py src/readable_name.py
 	uv run python scripts/fit_evaluate_model.py \
 		--train-data data/processed/himalaya_train.csv \
 		--test-data data/processed/himalaya_test.csv \

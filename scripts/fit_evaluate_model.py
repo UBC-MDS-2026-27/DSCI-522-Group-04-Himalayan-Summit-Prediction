@@ -22,7 +22,9 @@ Example (from the root of the repository, in the container):
         --seed 522
 """
 
+import os
 import pickle
+import sys
 from pathlib import Path
 
 import altair as alt
@@ -44,6 +46,9 @@ from sklearn.model_selection import (
 )
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.readable_name import readable_name
 
 NUMERIC = ["year", "age", "team_size", "hired_staff", "peak_height_m"]
 CATEGORICAL = ["season", "sex", "citizenship", "expedition_role"]
@@ -102,18 +107,6 @@ def make_preprocessor(binary=BINARY):
         ),
         (OneHotEncoder(drop="if_binary", sparse_output=False), binary),
     )
-
-
-def readable_name(feature_name):
-    """Turn a name such as 'pipeline-2__season_Summer' into 'Season: Summer'."""
-    column_part = feature_name.split("__", 1)[1]
-    for column, title in FEATURE_TITLES.items():
-        if column_part in (column, f"{column}_True"):
-            return title
-        if column_part.startswith(f"{column}_"):
-            level = column_part[len(column) + 1 :]
-            return f"{title}: {LEVEL_LABELS.get(level, level)}"
-    return column_part
 
 
 @click.command()
@@ -236,7 +229,10 @@ def main(train_data, test_data, results_to, seed):
     best_lr = lr_search.best_estimator_
     coefficients = pd.DataFrame(
         {
-            "Feature": [readable_name(n) for n in best_lr[0].get_feature_names_out()],
+            "Feature": [
+                readable_name(n, FEATURE_TITLES, LEVEL_LABELS)
+                for n in best_lr[0].get_feature_names_out()
+            ],
             "Coefficient": best_lr[-1].coef_[0],
         }
     )
