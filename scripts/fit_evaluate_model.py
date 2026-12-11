@@ -237,19 +237,9 @@ def main(train_data, test_data, results_to, seed):
         }
     )
     coefficients.to_csv(tables_dir / "lr_coefficients.csv", index=False)
-    top_coefficients = (
-        coefficients.reindex(
-            coefficients["Coefficient"].abs().sort_values(ascending=False).index
-        )
-        .head(10)
-        .assign(
-            **{
-                "Effect on chance of summiting": lambda d: np.where(
-                    d["Coefficient"] > 0, "Higher", "Lower"
-                )
-            }
-        )
-    )
+    top_coefficients = coefficients.reindex(
+        coefficients["Coefficient"].abs().sort_values(ascending=False).index
+    ).head(10)
     top_coefficients.round(2).to_csv(
         tables_dir / "lr_top_coefficients.csv", index=False
     )
