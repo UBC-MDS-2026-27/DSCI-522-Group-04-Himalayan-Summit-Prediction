@@ -76,6 +76,32 @@ age_missing = percent(train_df["age"].isna().mean())
 n_citizenships = train_df["citizenship"].nunique()
 n_roles = train_df["expedition_role"].nunique()
 n_solo = int(train_df["solo"].sum())
+
+
+def levels_kept(column, min_count):
+    """Count the levels of a column seen at least min_count times in training."""
+    counts = train_df[column].fillna("Unknown").value_counts()
+    return int((counts >= min_count).sum())
+
+
+def share_in_kept_levels(column, min_count):
+    """Share of training members whose level is seen at least min_count times."""
+    counts = train_df[column].fillna("Unknown").value_counts()
+    return percent(counts[counts >= min_count].sum() / len(train_df))
+
+
+# The encoder's threshold, compared with a much larger one (10% of training)
+LARGE_SHARE = 0.1
+min_count = fem.MIN_CATEGORY_COUNT
+large_count = round(LARGE_SHARE * len(train_df))
+large_count_text = count(large_count)
+min_count_share = f"{min_count / len(train_df):.1%}"
+citizenships_kept = levels_kept("citizenship", min_count)
+roles_kept = levels_kept("expedition_role", min_count)
+citizenships_kept_share = share_in_kept_levels("citizenship", min_count)
+roles_kept_share = share_in_kept_levels("expedition_role", min_count)
+citizenships_kept_large = levels_kept("citizenship", large_count)
+roles_kept_large = levels_kept("expedition_role", large_count)
 everest_share = percent(top_peaks.loc["Everest", "members"] / len(train_df))
 
 # Peaks compared in the exploratory analysis
@@ -248,7 +274,7 @@ Finally, @fig-peaks shows that the data are dominated by a few popular peaks. Ev
 
 We used twelve predictors: five numeric features (year, age, team size, number of hired staff and peak height), four categorical features (season, sex, citizenship and expedition role) and three binary features (whether the member was hired staff, whether they climbed solo and whether the expedition used supplemental oxygen). The expedition identifier and peak name were not used as predictors.
 
-All preprocessing was done inside a scikit-learn [@pedregosa2011] pipeline, so that during cross-validation (CV) each step was fitted only on the training folds and nothing was learned from the fold being scored. Numeric features were imputed with the median, because age is missing for about `{python} age_missing` of training members and its distribution is slightly right-skewed, and then standardised so that their scales are comparable. Missing citizenship and expedition role values were replaced with an "Unknown" level. Citizenship has `{python} n_citizenships` levels and expedition role `{python} n_roles` in the training data, most of them very rare. Rather than choosing the levels to keep by hand, we one-hot encoded these features and grouped every level seen fewer than `{python} fem.MIN_CATEGORY_COUNT` times in the training data into a single "infrequent" level. This keeps the common countries and roles while preventing the model from fitting noise in levels with only a handful of members. The binary features were encoded as a single indicator each.
+All preprocessing was done inside a scikit-learn [@pedregosa2011] pipeline, so that during cross-validation (CV) each step was fitted only on the training folds and nothing was learned from the fold being scored. Numeric features were imputed with the median, because age is missing for about `{python} age_missing` of training members and its distribution is slightly right-skewed, and then standardised so that their scales are comparable. Missing citizenship and expedition role values were replaced with an "Unknown" level. Citizenship has `{python} n_citizenships` levels and expedition role `{python} n_roles` in the training data, most of them very rare. Rather than choosing the levels to keep by hand, we one-hot encoded these features and grouped every level seen fewer than `{python} fem.MIN_CATEGORY_COUNT` times in the training data into a single "infrequent" level. This keeps the common countries and roles while preventing the model from fitting noise in levels with only a handful of members. The threshold of `{python} min_count` members is about `{python} min_count_share` of the training set. It keeps `{python} citizenships_kept` citizenships and `{python} roles_kept` roles as separate levels, which together cover `{python} citizenships_kept_share` and `{python} roles_kept_share` of training members. We chose a count rather than a share of the data because what matters is whether a level has enough members for its coefficient to be estimated reliably. A much larger threshold, such as `{python} percent(LARGE_SHARE)` of the training set (about `{python} large_count_text` members), would keep only `{python} citizenships_kept_large` of the citizenships and `{python} roles_kept_large` of the roles, so most of the information in these two features would be lost. The binary features were encoded as a single indicator each.
 
 Because members of the same expedition share conditions that strongly affect their outcomes, we used grouped 5-fold cross-validation with the expedition as the group, for the same reason that we split the training and test sets by expedition. Every model was evaluated with balanced accuracy, as justified in the exploratory analysis. Because the expedition oxygen indicator may be partly recorded after the climb, we also refitted the logistic regression without it, to measure how much the model relies on this feature.
 
@@ -276,7 +302,7 @@ The best combination used `{python} depth_text`, `{python} n_trees` trees and a 
 
 ```{python}
 #| label: tbl-coefs
-#| tbl-cap: "The ten largest logistic regression coefficients by absolute value. Positive coefficients are linked to a higher chance of reaching the summit and negative coefficients to a lower chance. For a level of a categorical feature, compare its coefficient with the other levels of the same feature rather than with zero."
+#| tbl-cap: "The ten largest logistic regression coefficients by absolute value. For numeric and binary features, a positive coefficient is linked to a higher chance of reaching the summit and a negative coefficient to a lower chance. For a level of a categorical feature, the sign on its own is not meaningful: compare its coefficient with the other levels of the same feature rather than with zero."
 import pandas as pd
 
 pd.read_csv("../results/tables/lr_top_coefficients.csv").style.hide(axis="index").format(
