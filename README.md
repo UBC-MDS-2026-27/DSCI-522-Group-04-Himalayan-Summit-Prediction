@@ -122,6 +122,20 @@ The next `make all` then runs every step again from the beginning. The
 published report in `docs/` is kept, because GitHub Pages serves it from
 there, and the next `make all` replaces it.
 
+### Running the tests
+
+The functions in `src/` have tests in `tests/`, written with pytest. To run
+all of them, run this from the root of the repository:
+
+```bash
+docker compose run --rm analysis-env uv run python -m pytest
+```
+
+pytest prints one dot for each test that passes and ends with a summary such
+as `36 passed`. If a test fails, it shows which one and why. Run the tests
+with `python -m pytest` rather than plain `pytest`, so that Python can find
+the `src/` folder.
+
 ### Changing the project
 
 If you want to change the analysis, work inside the container with Positron,

@@ -54,7 +54,7 @@ $(PROCESSED_DATA) $(SPLIT_SUMMARY) &: $(RAW_DATA) scripts/clean_split_data.py sc
 		--seed 522
 
 # 3. Make the exploratory figures and tables from the training set.
-$(EDA_RESULTS) &: data/processed/himalaya_train.csv scripts/eda.py
+$(EDA_RESULTS) &: data/processed/himalaya_train.csv scripts/eda.py src/success_rate_by_group.py
 	uv run python scripts/eda.py \
 		--train-data data/processed/himalaya_train.csv \
 		--results-to results
