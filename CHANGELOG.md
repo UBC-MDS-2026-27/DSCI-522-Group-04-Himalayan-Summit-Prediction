@@ -78,7 +78,7 @@ All notable changes to this project are listed here.
   Results and Discussion are read from `results/` instead of being typed.
   ([#123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/123))
   
--- **Peer review (reviewer: @dimayac3):** the report said that each level's
+- **Peer review (reviewer: @dimayac3):** the report said that each level's
   coefficient in Table 1 is best read relative to the other levels, but the
   one-hot encoder does not drop a reference level, so a single coefficient
   has no fixed baseline. Rather than removing the sentence, we reworded it

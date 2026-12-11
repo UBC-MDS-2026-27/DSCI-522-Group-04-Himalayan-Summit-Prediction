@@ -151,6 +151,8 @@ details.
   the Claude Opus 5.5 model (`claude-opus-5-5`).
 - Claude (Anthropic), used in the browser at claude.ai, for the Docker work in
   Milestone 2.
+- Claude (Anthropic), used in the browser at claude.ai with the Claude Opus 5.5
+  model, for Milestones 3 and 4.
 
 **What it was used for**
 
@@ -176,15 +178,32 @@ details.
   commits myself.
 - *Git and this file (Milestone 2):* explaining how to update my local `main`
   and start a new branch, and editing my section of this file.
+- *Data scripts (Milestone 3):* Claude drafted `clean_split_data.py`. I wrote
+  `download_data.py` myself, tested both scripts, and made the commits.
+- *Model function and tests (Milestone 4):* Claude drafted
+  `src/readable_name.py`, guided me through writing its tests and later added
+  the edge case and error tests, and set out the changes to
+  `fit_evaluate_model.py` and the Makefile. I made the edits and ran the tests
+  and `make all` myself.
+- *Report and peer review fixes (Milestone 4):* Claude drafted the inline
+  values that replace the typed numbers in the report, the Table 1 wording and
+  the `min_frequency` paragraph for Migs's peer review points, and the
+  CHANGELOG entries. It also ran our pipeline in its own workspace and checked
+  my rendered report against the results tables. I reviewed every change and
+  rendered the report myself.
+- *Writing (Milestones 3 and 4):* drafts of my pull request descriptions,
+  issue notes and review replies, which I edited before posting.
 
 **Actions the tool took on GitHub**
 
-None. I opened all of my issues (#24 to #27) and reviewed, approved and
-merged PRs #11, #13, #15 and #17 myself. Claude Code only ran read-only git
-commands on my computer (such as `git status`, `git log` and `git fetch`),
-read public pages of our repository, and once made a temporary local copy of
-the repository to test that the report renders. Claude in the browser had no
-access to our repository.
+None. I opened all of my issues and pull requests, and reviewed, approved and
+merged pull requests myself. Claude Code only ran read-only git commands on my
+computer (such as `git status`, `git log` and `git fetch`) and once made a
+temporary local copy of the repository to test that the report renders. In
+Milestones 3 and 4, Claude at claude.ai made read-only copies of our public
+repository in its own workspace to run the pipeline and check my changes, and
+read public pages and pull request details of our repository. It never pushed,
+commented or took any other action on GitHub.
 
 I reviewed all AI-assisted work, and I am able to explain it.
 
@@ -205,3 +224,10 @@ that changes the repository and from using the GitHub command line tool.
   grammatically accurate and call out major issues."
 - "How do I pin dependencies?"
 - "I have never worked with Docker before guide me on steps for portion A of Milestone 2."
+- "Where do we write the tests?"
+- "I need help with the last error case. How would I say that it doesn't have
+  any two underscores?"
+- "I thought season was supposed to return summer."
+- "Why can't we do both issues in one PR?"
+- "Please check GitHub to make sure that the recent PR is merged properly and
+  that we're good to pull."
