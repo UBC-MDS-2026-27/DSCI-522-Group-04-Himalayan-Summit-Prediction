@@ -47,6 +47,15 @@ All notable changes to this project are listed here.
   Columbia" for each author in the report header.
   ([#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/99))
 
+- **Peer review (reviewer: @nidhidanda28):** the final model is gradient
+  boosting, but the report interpreted features only through the logistic
+  regression coefficients. Added a limitation to the Discussion saying that
+  the feature interpretation comes from logistic regression and the
+  exploratory analysis, that we did not measure which features gradient
+  boosting relies on, and that permutation importance is a next step.
+  ([#131](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/131),
+  [#132](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/132))
+
 - **Peer review (reviewer: @dimayac3):** the report did not explain why
   members who do not plan to summit, such as base camp managers, are kept in
   the analysis. Added a paragraph to Methods: Data explaining that we keep
@@ -55,6 +64,28 @@ All notable changes to this project are listed here.
   ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
   [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/104),
   [#105](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/105))
+
+- **Peer review (reviewer: @dimayac3):** the report said that each level's
+  coefficient in Table 1 is best read relative to the other levels, but the
+  one-hot encoder does not drop a reference level, so a single coefficient
+  has no fixed baseline. Rather than removing the sentence, we reworded it
+  and the table caption to say that only the difference between two levels
+  of the same feature is meaningful, which is how the Results already
+  compare levels.
+  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
+  [#126](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/126),
+  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129))
+
+- **Peer review (reviewer: @dimayac3):** suggested that grouping category
+  levels seen fewer than 100 times (`min_frequency=100`) is too low a
+  threshold, and proposed `min_frequency=0.1`. We kept 100 and added a
+  justification to Modelling: 100 members is about 0.2% of the training set
+  and keeps the common countries and roles, while 0.1 (10% of the training
+  set) would keep only one citizenship and three roles. The numbers are
+  computed in the report.
+  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
+  [#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/117),
+  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129))
 
 - **Peer review (reviewer: @sarika020):** expedition roles that differ
   only in capitalisation (such as "Climber" and "climber") were treated
@@ -77,25 +108,3 @@ All notable changes to this project are listed here.
   other numbers in the top-peaks paragraph and in the Summary, Modelling,
   Results and Discussion are read from `results/` instead of being typed.
   ([#123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/123))
-  
-- **Peer review (reviewer: @dimayac3):** the report said that each level's
-  coefficient in Table 1 is best read relative to the other levels, but the
-  one-hot encoder does not drop a reference level, so a single coefficient
-  has no fixed baseline. Rather than removing the sentence, we reworded it
-  and the table caption to say that only the difference between two levels
-  of the same feature is meaningful, which is how the Results already
-  compare levels.
-  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
-  [#126](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/126),
-  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129))
-
-- **Peer review (reviewer: @dimayac3):** suggested that grouping category
-  levels seen fewer than 100 times (`min_frequency=100`) is too low a
-  threshold, and proposed `min_frequency=0.1`. We kept 100 and added a
-  justification to Modelling: 100 members is about 0.2% of the training set
-  and keeps the common countries and roles, while 0.1 (10% of the training
-  set) would keep only one citizenship and three roles. The numbers are
-  computed in the report.
-  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
-  [#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/117),
-  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129))
