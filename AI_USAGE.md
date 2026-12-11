@@ -20,22 +20,25 @@ in this repository, including any part produced with AI assistance.
 
 **What it was used for**
 
-- *Planning:* splitting the Milestone 1 and Milestone 3 work, going through
-  the Part B steps in Milestone 2, and checking what was left before each
+- *Planning:* splitting the work for Milestones 1, 3 and 4, going through the
+  Part B steps in Milestone 2, and checking what was left before each
   submission.
 - *Drafting:* initial versions of `CONTRIBUTING.md`, `LICENSE.md`, the data
   download, cleaning and split code, and the Methods: Data text, which I then
   tested and edited. Claude also flagged a leaky oxygen column and a
   duplicated expedition ID.
-- *Docker and troubleshooting:* assisted in setting up Docker Hub, the secrets and the
-  publish workflow; fixing the Windows render error; connecting Positron to
-  the container.
-- *Reviewing:* checking my code of conduct, the report, the teamwork contract
-  and teammates' pull requests against the milestone requirements.
+- *Milestone 4:* drafting `src/success_rate_by_group.py` and its tests, my
+  peer review fixes and the CHANGELOG entries. I made the edits and ran the
+  tests and `make all` myself.
+- *Docker and troubleshooting:* assisted in setting up Docker Hub, the
+  secrets and the publish workflow; fixing the Windows render error;
+  connecting Positron to the container.
+- *Reviewing:* checking my work and teammates' pull requests against the
+  milestone requirements.
 - *Testing:* guiding the Mac and Windows fresh-clone tests in Milestone 3,
   which I ran myself.
-- *Git and GitHub:* drafting issue and pull request texts. I did
-  all GitHub actions myself.
+- *Git and GitHub:* drafting issue, pull request and review texts, and
+  guiding the repository rename. I did all GitHub actions myself.
 
 I reviewed all AI-assisted code and text, and I am able to explain it.
 
@@ -50,8 +53,7 @@ I did not use an instruction file.
   and do a grouped train/test split by expedition."
 - "Check the milestone requirements and see if we have met everything."
 - "Give me Milestone 3 as 4 splits, I'll let members choose."
-- "Help me review this pull request against the Part B requirements."
-- "Grammar check. Flag inconsistent punctuation"
+- "Grammar check. Flag inconsistent punctuation."
 
 ### Harshil Sharma
 
