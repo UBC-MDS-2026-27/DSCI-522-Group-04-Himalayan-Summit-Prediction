@@ -19,7 +19,7 @@ One important limitation is that the expedition oxygen indicator may be partly r
 ## Report
 
 The rendered report is published on GitHub Pages at
-<https://ubc-mds-2026-27.github.io/DSCI-522-Group4/>.
+<https://ubc-mds-2026-27.github.io/DSCI-522-Group-04-Himalayan-Summit-Prediction/>.
 Its source is [`analysis/himalayan-summit-prediction.qmd`](analysis/himalayan-summit-prediction.qmd).
 
 ## Usage
@@ -56,8 +56,8 @@ You only need to do these steps once.
 4. Clone this repository and move into its folder:
 
    ```bash
-   git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group4.git
-   cd DSCI-522-Group4
+   git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction.git
+   cd DSCI-522-Group-04-Himalayan-Summit-Prediction
    ```
 
 5. Download the container image:

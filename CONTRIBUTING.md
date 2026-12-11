@@ -21,7 +21,7 @@ By participating in this project, you agree to follow our
 ## Reporting a bug
 
 Before opening a new issue, please search the existing
-[issues](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues) to check
+[issues](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues) to check
 that the problem has not already been reported.
 
 If it has not, open a new issue and include:
@@ -36,7 +36,7 @@ If it has not, open a new issue and include:
 ## Suggesting a change
 
 To suggest an improvement, open an
-[issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues) that
+[issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues) that
 describes the change and explains why it would be useful. For larger changes,
 please wait for a team member to respond before you start working on it, so
 that we can agree on the approach first.
@@ -210,7 +210,7 @@ data, the files in `results/` and `analysis/himalayan-summit-prediction.html`
 are made by the analysis, so they are not committed (they are listed in
 `.gitignore`). Do not delete `docs/.nojekyll`, which tells GitHub Pages to
 serve the file as it is. After your pull request is merged, check that
-<https://ubc-mds-2026-27.github.io/DSCI-522-Group4/> shows the updated report.
+<https://ubc-mds-2026-27.github.io/DSCI-522-Group-04-Himalayan-Summit-Prediction/> shows the updated report.
 
 ### Workflow
 
@@ -299,5 +299,5 @@ every line of your contribution to a reviewer.
 ## Questions
 
 If you have a question that is not covered here, please open an
-[issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues) and a team
+[issue](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues) and a team
 member will get back to you.
