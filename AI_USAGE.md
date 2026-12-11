@@ -68,17 +68,24 @@ I did not use an instruction file.
 - *Understanding the requirements:* summarising the milestone instructions,
   comparing our repository with the course's example project, and checking
   what was still missing before each submission.
-- *Analysis and report:* generating initial versions of the Introduction and
+- *Analysis and report (Milestone 1):* generating initial versions of the Introduction and
   the exploratory data analysis code and text, and refining the figures. I
   reviewed the rendered report and checked every figure before committing.
+- *Data validation (Milestone 3):* drafting the pandera checks in
+  `scripts/validate_data.py`, moving `check_csv_file` into `src/`, and drafting
+  its tests. I ran the tests and the pipeline myself.
+- *Report (Milestones 3 and 4):* drafting the inline values that replace
+  typed numbers in the validation paragraph, the table of contents setting, and
+  publishing the rendered report to `docs/` for GitHub Pages. I rendered the
+  report and checked the numbers against the tables myself.
+- *References:* asking Claude to format the BibTeX entries for pandas,
+  pandera and Quarto. I confirmed that each source exists and supports the
+  statement it is cited for.
 - *Proofreading:* checking the rendered report and teammates' sections for
   errors and inconsistencies.
-- *Troubleshooting:* diagnosing environment problems, such as an outdated
-  version of uv that could not install the pinned Python version.
 - *Git and GitHub:* drafting issue text, pull request descriptions and
-  commands. In Milestone 1, it also opened some issues and pull requests and
-  submitted some reviews from my account at my request; since then I have
-  done all GitHub actions myself.
+  commands. I reviewed and edited the text, opened
+  the issues and pull requests and submitted the reviews myself.
 
 I reviewed all AI-assisted code and text, and I am able to explain it.
 
