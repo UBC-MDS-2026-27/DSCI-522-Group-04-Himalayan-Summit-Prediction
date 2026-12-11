@@ -59,7 +59,8 @@ All notable changes to this project are listed here.
   Quarto without citing them. All three are now in `references.bib` and cited
   in the Methods section, so they appear in the reference list.
   ([#112](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/112))
-  - **Peer review (reviewer: @sarika020):** the report gave Everest's share of
+
+- **Peer review (reviewer: @sarika020):** the report gave Everest's share of
   the training members as "about 31%" in the exploratory analysis but "about a
   third" in the Discussion. Both now come from the same inline value, and the
   other numbers in the top-peaks paragraph and in the Summary, Modelling,
