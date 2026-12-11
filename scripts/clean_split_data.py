@@ -8,9 +8,10 @@ training, 30% test) so that no expedition appears in both sets, and writes a
 small summary table of the data and the split for the report.
 
 The data is validated along the way with the checks in validate_data.py: the
-raw files before they are read, the cleaned data before the split, and the
-training set (only) after the split. A failed check stops the script with an
-error, and a less serious problem prints a warning.
+raw files before they are read, the raw column names right after they are
+read, the cleaned data before the split, and the training set (only) after
+the split. Every check stops the script with an error when it fails, so the
+training and test files are only written from data that passed every check.
 
 Example (from the root of the repository):
 
@@ -26,7 +27,11 @@ import sys
 
 import click
 import pandas as pd
-from validate_data import validate_clean_data, validate_train_data
+from validate_data import (
+    validate_clean_data,
+    validate_raw_columns,
+    validate_train_data,
+)
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.check_csv_file import check_csv_file
@@ -43,6 +48,29 @@ LEAKY_MEMBER_COLS = [
     "injury_height_metres",
     "oxygen_used",  # whether this member actually used oxygen
 ]
+
+# The columns this script needs from each raw table. They are checked as soon
+# as the tables are read, before any column is selected or dropped.
+RAW_COLUMNS = {
+    "members": [
+        "expedition_id",
+        "member_id",
+        "peak_id",
+        "peak_name",
+        "year",
+        "season",
+        "sex",
+        "age",
+        "citizenship",
+        "expedition_role",
+        "hired",
+        "solo",
+        "success",
+    ]
+    + LEAKY_MEMBER_COLS,
+    "expeditions": ["expedition_id", "year", "members", "hired_staff", "oxygen_used"],
+    "peaks": ["peak_id", "height_metres"],
+}
 
 FEATURES = [
     "year",
@@ -97,6 +125,15 @@ def main(raw_dir, write_to, results_to, seed):
     expeditions = pd.read_csv(os.path.join(raw_dir, "expeditions.csv"))
     peaks = pd.read_csv(os.path.join(raw_dir, "peaks.csv"))
 
+    # Stop if a raw table is missing a column we need. This has to happen
+    # before the columns are selected below, otherwise it could never fail.
+    for name, table in [
+        ("members", members),
+        ("expeditions", expeditions),
+        ("peaks", peaks),
+    ]:
+        validate_raw_columns(table, RAW_COLUMNS[name], name)
+
     expedition_info = expeditions[
         ["expedition_id", "year", "members", "hired_staff", "oxygen_used"]
     ].rename(columns={"members": "team_size", "oxygen_used": "expedition_oxygen"})
@@ -121,9 +158,10 @@ def main(raw_dir, write_to, results_to, seed):
     # "Climber" and "climber"), so put every role in lowercase to merge them.
     himalaya["expedition_role"] = himalaya["expedition_role"].str.strip().str.lower()
 
-    # Validate the cleaned data before the split: column names, types,
+    # Validate the cleaned data before the split: column order, types,
     # missing values, duplicates, empty rows, value ranges and category
-    # levels, for every column used.
+    # levels, for every column used. Nothing is written to disk before every
+    # check has passed.
     validate_clean_data(himalaya)
 
     # Split by expedition, so that members of one expedition are never in

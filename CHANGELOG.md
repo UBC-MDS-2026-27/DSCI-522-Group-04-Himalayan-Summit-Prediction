@@ -12,6 +12,14 @@ All notable changes to this project are listed here.
   and only people open, comment on, review and merge issues and pull requests.
   ([#100](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/100))
 
+- **TA, Milestone 3 (data validation):** the column name check could never
+  fail because it ran after the columns were selected, and some checks only
+  printed a warning, so the training and test files were still written when
+  validation failed. The raw column names are now checked right after the
+  files are read, before any column is selected, and every check now stops the
+  script when it fails.
+  ([#108](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/108))
+
 ### Feedback from peer review
 
 - **Peer review (reviewer: @nidhidanda28):** Python code was visible in the
