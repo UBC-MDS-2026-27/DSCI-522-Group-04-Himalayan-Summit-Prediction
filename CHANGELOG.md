@@ -7,11 +7,12 @@ All notable changes to this project are listed here.
 ### Feedback from TAs
 
 - **TA, Milestone 1 (repository name):** the repository name did not
-  describe the project. Renamed the repository from `DSCI-522-Group-04-Himalayan-Summit-Prediction` to
+  describe the project. Renamed the repository from `DSCI-522-Group4` to
   `DSCI-522-Group-04-Himalayan-Summit-Prediction` and updated the links in
   the README, CONTRIBUTING.md and this CHANGELOG, including the new GitHub
   Pages address. Old repository links redirect automatically.
-  ([#119](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/119))
+  ([#119](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/119),
+  [#125](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/125))
 
 - **TA, Milestone 2 (GitHub flow and issues):** some issues (#18–22) and a
   pull request (#23) were created with an AI tool. As a team, we made the AI
@@ -52,20 +53,23 @@ All notable changes to this project are listed here.
   every expedition member because their role is known before the expedition,
   and that the data do not record which members intended to summit.
   ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
-  [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/104))
-  
+  [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/104),
+  [#105](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/105))
+
 - **Peer review (reviewer: @sarika020):** expedition roles that differ
   only in capitalisation (such as "Climber" and "climber") were treated
   as separate levels, which also caused a data validation warning. The
   cleaning script now puts every role in lowercase, so they merge into
   one level (255 role levels became 248), and the README note and
   report text about the warning were removed or updated.
-  ([#102](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/102))
+  ([#102](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/102),
+  [#103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/103))
 
 - **Peer review (reviewer: @sarika020):** the report used pandas, pandera and
   Quarto without citing them. All three are now in `references.bib` and cited
   in the Methods section, so they appear in the reference list.
-  ([#112](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/112))
+  ([#112](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/112),
+  [#113](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/113))
 
 - **Peer review (reviewer: @sarika020):** the report gave Everest's share of
   the training members as "about 31%" in the exploratory analysis but "about a
