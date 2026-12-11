@@ -7,7 +7,7 @@ All notable changes to this project are listed here.
 ### Feedback from TAs
 
 - **TA, Milestone 1 (repository name):** the repository name did not
-  describe the project. Renamed the repository from `DSCI-522-Group4` to
+  describe the project. Renamed the repository from `DSCI-522-Group-04-Himalayan-Summit-Prediction` to
   `DSCI-522-Group-04-Himalayan-Summit-Prediction` and updated the links in
   the README, CONTRIBUTING.md and this CHANGELOG, including the new GitHub
   Pages address. Old repository links redirect automatically.
@@ -66,3 +66,10 @@ All notable changes to this project are listed here.
   Quarto without citing them. All three are now in `references.bib` and cited
   in the Methods section, so they appear in the reference list.
   ([#112](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/112))
+
+- **Peer review (reviewer: @sarika020):** the report gave Everest's share of
+  the training members as "about 31%" in the exploratory analysis but "about a
+  third" in the Discussion. Both now come from the same inline value, and the
+  other numbers in the top-peaks paragraph and in the Summary, Modelling,
+  Results and Discussion are read from `results/` instead of being typed.
+  ([#123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/123))
