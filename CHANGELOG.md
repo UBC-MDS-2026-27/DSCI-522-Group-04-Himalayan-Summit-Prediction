@@ -47,3 +47,8 @@ All notable changes to this project are listed here.
   one level (255 role levels became 248), and the README note and
   report text about the warning were removed or updated.
   ([#102](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/102))
+
+- **Peer review (reviewer: @sarika020):** the report used pandas, pandera and
+  Quarto without citing them. All three are now in `references.bib` and cited
+  in the Methods section, so they appear in the reference list.
+  ([#112](https://github.com/UBC-MDS-2026-27/DSCI-522-Group4/issues/112))
