@@ -5,39 +5,39 @@ before it is used for analysis. There are three groups of checks:
 
 1. ``check_csv_file`` (in ``src/check_csv_file.py``) runs on each raw file
    before it is read.
-2. ``validate_clean_data`` runs on the cleaned data before the split.
-3. ``validate_train_data`` runs on the training set only, after the split,
+2. ``validate_raw_columns`` runs on each raw table right after it is read,
+   before any column is selected, so a missing or renamed column is caught.
+3. ``validate_clean_data`` runs on the cleaned data before the split.
+4. ``validate_train_data`` runs on the training set only, after the split,
    so that no information from the test set is used.
 
-Each check either stops the pipeline (raises an error) or only warns (prints
-a warning and lets the pipeline continue). A check stops the pipeline when
-failing it means the data is broken or the model would be wrong (for example
-a wrong column type, an impossible age or a feature that leaks the target).
-A check only warns when the data is unusual but the analysis can still run
-(for example a little more missing data than expected, which the model
-imputes).
+Every check stops the pipeline (raises an error) when it fails, so the
+training and test files are never written from data that failed a check.
+Nothing only warns.
 
 | Checklist item                         | Check                                   | Action |
 |----------------------------------------|-----------------------------------------|--------|
 | 1. Correct data file format            | raw files are non-empty comma-separated | stop   |
 |                                        | .csv files                              |        |
-| 2. Correct column names                | exact column names, in order            | stop   |
+| 2. Correct column names                | every column the script uses is in the  | stop   |
+|                                        | raw tables; the cleaned data has the    |        |
+|                                        | exact column names, in order            |        |
 | 3. No empty observations               | no row where every value is missing     | stop   |
 | 4. Missingness within threshold        | no missing values in most columns       | stop   |
-|                                        | at most 5% missing in age, citizenship  | warn   |
+|                                        | at most 5% missing in age, citizenship  | stop   |
 |                                        | and expedition_role                     |        |
 | 5. Correct data types                  | each column has the expected type       | stop   |
 | 6. No duplicate observations           | at most 10% of rows are exact copies    | stop   |
 | 7. No outliers or anomalous values     | numeric columns within plausible ranges | stop   |
 | 8. Correct category levels             | season and sex only take known levels;  | stop   |
 |                                        | no blank or single-valued categories    |        |
-|                                        | no levels that differ only by case or   | warn   |
+|                                        | no levels that differ only by case or   | stop   |
 |                                        | spaces                                  |        |
 | 9. Target follows expected             | success has both classes                | stop   |
-|    distribution                        | success rate between 30% and 60%        | warn   |
+|    distribution                        | success rate between 30% and 60%        | stop   |
 | 10. No anomalous target-feature        | no feature with absolute correlation    | stop   |
 |     correlations (train only)          | above 0.9 with success                  |        |
-| 11. No anomalous feature-feature       | no pair of features with absolute       | warn   |
+| 11. No anomalous feature-feature       | no pair of features with absolute       | stop   |
 |     correlations (train only)          | correlation above 0.9                   |        |
 
 Exact duplicate rows are allowed up to a limit because the cleaned data has
@@ -67,7 +67,7 @@ CORRELATION_FEATURES = [
     "expedition_oxygen",
 ]
 
-MAX_MISSING = 0.05  # largest share of missing values allowed before a warning
+MAX_MISSING = 0.05  # largest share of missing values allowed in a column
 MAX_DUPLICATES = 0.10  # largest share of exact duplicate rows allowed
 SUCCESS_RATE_RANGE = (0.30, 0.60)  # expected share of successful members
 MAX_CORRELATION = 0.9  # largest absolute correlation allowed
@@ -76,11 +76,10 @@ PEAK_HEIGHT_RANGE = (5000, 8850)  # plausible peak heights, in metres
 
 
 def _missing_share_check(max_share=MAX_MISSING):
-    """Return a warning check that a column has at most ``max_share`` missing."""
+    """Return a check that a column has at most ``max_share`` missing values."""
     return pa.Check(
         lambda s: s.isna().mean() <= max_share,
         ignore_na=False,
-        raise_warning=True,
         name="missing_share",
         error=f"more than {max_share:.0%} of values are missing",
     )
@@ -105,10 +104,9 @@ def _more_than_one_level_check():
 
 
 def _no_case_mismatch_check():
-    """Return a warning check that no two levels differ only by case or spaces."""
+    """Return a check that no two levels differ only by case or spaces."""
     return pa.Check(
         lambda s: s.dropna().str.strip().str.lower().nunique() == s.dropna().nunique(),
-        raise_warning=True,
         name="case_mismatch",
         error="has category levels that differ only by case or spaces",
     )
@@ -217,7 +215,6 @@ train_schema = pa.DataFrameSchema(
                     lambda s: SUCCESS_RATE_RANGE[0]
                     <= s.mean()
                     <= SUCCESS_RATE_RANGE[1],
-                    raise_warning=True,
                     name="success_rate",
                     error=(
                         f"success rate is outside {SUCCESS_RATE_RANGE[0]:.0%}"
@@ -239,12 +236,46 @@ train_schema = pa.DataFrameSchema(
         ),
         pa.Check(
             lambda df: _max_feature_correlation(df) <= MAX_CORRELATION,
-            raise_warning=True,
             name="feature_feature_correlation",
             error=(f"two features have absolute correlation above {MAX_CORRELATION}"),
         ),
     ],
 )
+
+
+def validate_raw_columns(df, required_columns, table_name):
+    """Check that a raw table has every column the cleaning script uses.
+
+    This must run on the table as it was read from the file, before any
+    columns are selected. Once the script has picked its columns, the names
+    can no longer be wrong, so a check made then could never fail.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        A raw table, exactly as read from its CSV file.
+    required_columns : list of str
+        The names of the columns the script needs from this table. Other
+        columns are allowed.
+    table_name : str
+        The name of the table (for example "members"), used in the error.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The same table, if it has every required column.
+
+    Raises
+    ------
+    ValueError
+        If any required column is missing. Every missing column is listed.
+    """
+    missing = [column for column in required_columns if column not in df.columns]
+    if missing:
+        raise ValueError(
+            f"The raw {table_name} table is missing the columns: {missing}."
+        )
+    return df
 
 
 def validate_clean_data(df):
