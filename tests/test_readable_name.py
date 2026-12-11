@@ -22,13 +22,27 @@ def test_binary_column_gets_title_only(titles):
     assert readable_name("onehotencoder__solo_True", titles) == "Solo climb"
 
 
-# Edge case
 def test_level_label_replaces_level(titles):
     result = readable_name("pipeline-2__sex_F", titles, level_labels={"F": "female"})
     assert result == "Sex: female"
 
 
-# Error case
+# Edge case
+def test_column_not_in_titles_loses_only_step_name(titles):
+    assert readable_name("pipeline-1__peak_height_m", titles) == "peak_height_m"
+
+
+# Error cases
 def test_name_without_double_underscore_raises(titles):
     with pytest.raises(ValueError):
         readable_name("season_Summer", titles)
+
+
+def test_feature_name_not_string_raises(titles):
+    with pytest.raises(TypeError):
+        readable_name(5, titles)
+
+
+def test_feature_titles_not_dict_raises():
+    with pytest.raises(TypeError):
+        readable_name("pipeline-2__season_Summer", ["season"])
