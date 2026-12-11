@@ -1,3 +1,6 @@
+"""Turn a feature name made by a scikit-learn preprocessor into plain English."""
+
+
 def readable_name(feature_name, feature_titles, level_labels=None):
     """Turn a preprocessor feature name into a short, readable label.
 
