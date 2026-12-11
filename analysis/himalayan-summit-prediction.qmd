@@ -78,6 +78,24 @@ n_roles = train_df["expedition_role"].nunique()
 n_solo = int(train_df["solo"].sum())
 everest_share = percent(top_peaks.loc["Everest", "members"] / len(train_df))
 
+# Peaks compared in the exploratory analysis
+top_three_share = percent(
+    top_peaks.loc[["Everest", "Cho Oyu", "Ama Dablam"], "members"].sum()
+    / len(train_df)
+)
+peak_height = train_df.groupby("peak_name")["peak_height_m"].first()
+peak_rate = top_peaks["success_rate"]
+manaslu_height = count(peak_height["Manaslu"])
+dhaulagiri_height = count(peak_height["Dhaulagiri I"])
+manaslu_dhaulagiri_gap = int(abs(peak_height["Dhaulagiri I"] - peak_height["Manaslu"]))
+manaslu_rate = percent(peak_rate["Manaslu"])
+dhaulagiri_rate = percent(peak_rate["Dhaulagiri I"])
+himlung_pumori_floor = count(
+    min(peak_height["Himlung Himal"], peak_height["Pumori"]) // 100 * 100
+)
+himlung_rate = percent(peak_rate["Himlung Himal"])
+pumori_rate = percent(peak_rate["Pumori"])
+
 # Cross-validation scores
 cv = model_comparison["Mean CV balanced accuracy"]
 dummy_cv = cv["Dummy baseline (most frequent class)"]
@@ -222,7 +240,7 @@ Of the `{python} n_train_str` members in the training set, `{python} overall_pct
 
 ![Distributions of the numeric features in the training set for members who did and did not reach the summit. Each distribution is scaled to have area one. For team size and hired staff, the largest 1% of values are not shown so that the rest of the distribution is visible.](../results/figures/eda_numeric_distributions.png){#fig-numeric width=100%}
 
-Finally, @fig-peaks shows that the data are dominated by a few popular peaks. Everest alone accounts for about 31% of the training members, and Everest, Cho Oyu and Ama Dablam together account for about 58%. Success rates also differ widely between peaks of almost the same height. Manaslu (8,163 m) and Dhaulagiri I (8,167 m) are only 4 metres apart, yet about 43% of members summited Manaslu compared with about 24% on Dhaulagiri I. Himlung Himal and Pumori, both just over 7,100 m, show a similar gap (about 41% and 28%). This suggests that the route and level of commercial support on a peak matter, not just its height. Because peak identity is not one of our predictors, the model can capture these differences only through peak height and the other features. It may also perform best on the most frequently climbed peaks, since they make up most of the data it learns from.
+Finally, @fig-peaks shows that the data are dominated by a few popular peaks. Everest alone accounts for about `{python} everest_share` of the training members, and Everest, Cho Oyu and Ama Dablam together account for about `{python} top_three_share`. Success rates also differ widely between peaks of almost the same height. Manaslu (`{python} manaslu_height` m) and Dhaulagiri I (`{python} dhaulagiri_height` m) are only `{python} manaslu_dhaulagiri_gap` metres apart, yet about `{python} manaslu_rate` of members summited Manaslu compared with about `{python} dhaulagiri_rate` on Dhaulagiri I. Himlung Himal and Pumori, both just over `{python} himlung_pumori_floor` m, show a similar gap (about `{python} himlung_rate` and `{python} pumori_rate`). This suggests that the route and level of commercial support on a peak matter, not just its height. Because peak identity is not one of our predictors, the model can capture these differences only through peak height and the other features. It may also perform best on the most frequently climbed peaks, since they make up most of the data it learns from.
 
 ![The ten peaks with the most members in the training set: number of members (left) and success rate (right). The dashed line is the overall success rate.](../results/figures/eda_top_peaks.png){#fig-peaks width=90%}
 
