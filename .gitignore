@@ -9,6 +9,7 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Quarto
 .quarto/

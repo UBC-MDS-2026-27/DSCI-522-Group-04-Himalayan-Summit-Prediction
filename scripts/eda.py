@@ -19,12 +19,17 @@ Example (from the root of the repository, in the container):
         --results-to results
 """
 
+import os
+import sys
 from pathlib import Path
 
 import altair as alt
 import click
 import numpy as np
 import pandas as pd
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.success_rate_by_group import success_rate_by_group
 
 TARGET = "success"
 OUTCOME_LABELS = {True: "Summited", False: "Did not summit"}
@@ -111,11 +116,8 @@ def main(train_data, results_to):
     rate_tables = []
     rate_charts = []
     for column, (title, labels) in CATEGORICAL.items():
-        rates = (
-            train_df.groupby(column)[TARGET]
-            .agg(success_rate="mean", members="size")
-            .reset_index()
-            .rename(columns={column: "level"})
+        rates = success_rate_by_group(train_df, column, TARGET).rename(
+            columns={column: "level"}
         )
         if labels is not None:
             rates["level"] = rates["level"].map(labels)
@@ -183,13 +185,8 @@ def main(train_data, results_to):
     )
 
     # 4. The most climbed peaks ----------------------------------------------
-    top_peaks = train_df["peak_name"].value_counts().head(N_TOP_PEAKS).index
-    peak_summary = (
-        train_df[train_df["peak_name"].isin(top_peaks)]
-        .groupby("peak_name")[TARGET]
-        .agg(members="size", success_rate="mean")
-        .reset_index()
-        .sort_values("members", ascending=False)
+    peak_summary = success_rate_by_group(train_df, "peak_name", TARGET).head(
+        N_TOP_PEAKS
     )
     peak_summary.to_csv(tables / "eda_top_peaks.csv", index=False)
 
