@@ -71,10 +71,14 @@ All notable changes to this project are listed here.
   has no fixed baseline. Rather than removing the sentence, we reworded it
   and the table caption to say that only the difference between two levels
   of the same feature is meaningful, which is how the Results already
-  compare levels.
+  compare levels. Following a teammate review, we also dropped the "Effect on
+  chance of summiting" column, which still labelled categorical levels Higher
+  or Lower.
   ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
   [#126](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/126),
-  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129))
+  [#129](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/129),
+  [#137](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/137),
+  [#138](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/138))
 
 - **Peer review (reviewer: @dimayac3):** suggested that grouping category
   levels seen fewer than 100 times (`min_frequency=100`) is too low a
