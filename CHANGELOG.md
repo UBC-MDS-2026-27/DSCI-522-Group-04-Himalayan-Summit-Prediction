@@ -73,3 +73,13 @@ All notable changes to this project are listed here.
   other numbers in the top-peaks paragraph and in the Summary, Modelling,
   Results and Discussion are read from `results/` instead of being typed.
   ([#123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/pull/123))
+  
+- **Peer review (reviewer: @dimayac3):** the report said that each level's
+  coefficient in Table 1 is best read relative to the other levels, but the
+  one-hot encoder does not drop a reference level, so a single coefficient
+  has no fixed baseline. Rather than removing the sentence, we reworded it
+  and the table caption to say that only the difference between two levels
+  of the same feature is meaningful, which is how the Results already
+  compare levels.
+  ([review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/7#issuecomment-7557276430),
+  [#126](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-04-Himalayan-Summit-Prediction/issues/126))

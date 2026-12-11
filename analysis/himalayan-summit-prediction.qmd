@@ -272,11 +272,11 @@ The best combination used `{python} depth_text`, `{python} n_trees` trees and a 
 
 ### What the logistic regression learned
 
-@tbl-coefs lists the ten features with the largest coefficients in the best logistic regression model, fitted on the whole training set. Numeric features were standardised, so their coefficients describe the change in the log-odds of summiting for a one standard deviation increase. Each level of a categorical feature has its own coefficient, which is best read relative to the other levels of the same feature.
+@tbl-coefs lists the ten features with the largest coefficients in the best logistic regression model, fitted on the whole training set. Numeric features were standardised, so their coefficients describe the change in the log-odds of summiting for a one standard deviation increase. Each level of a categorical feature has its own coefficient. Because no level was dropped as a reference when the features were one-hot encoded, a single level's coefficient has no fixed baseline, so its value and sign on their own do not show whether that level raises or lowers the chance of summiting. What is meaningful is the difference between the coefficients of two levels of the same feature: it is the change in the log-odds of summiting between members who differ only in that feature. We therefore compare levels with each other, for example leaders with ordinary climbers.
 
 ```{python}
 #| label: tbl-coefs
-#| tbl-cap: "The ten largest logistic regression coefficients by absolute value. Positive coefficients are linked to a higher chance of reaching the summit and negative coefficients to a lower chance."
+#| tbl-cap: "The ten largest logistic regression coefficients by absolute value. Positive coefficients are linked to a higher chance of reaching the summit and negative coefficients to a lower chance. For a level of a categorical feature, compare its coefficient with the other levels of the same feature rather than with zero."
 import pandas as pd
 
 pd.read_csv("../results/tables/lr_top_coefficients.csv").style.hide(axis="index").format(
