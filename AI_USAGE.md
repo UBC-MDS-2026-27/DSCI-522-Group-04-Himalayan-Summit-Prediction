@@ -117,9 +117,11 @@ I did not use a project instruction file.
   environment, and checking that the report renders from a fresh copy of the
   repository by following our instructions exactly.
 - *Analysis and report:* drafting code and text for the parts of the analysis I
-  was responsible for, following the plan agreed by the team. After each step,
-  the report was rendered and the numbers in the text were checked against the
-  tables and figures.
+  was responsible for, following the plan agreed by the team, including
+  scripts, the Makefile, and functions with their tests. After each step, the
+  tests and the whole analysis were run in the container, the report was
+  rendered, and the numbers in the text were checked against the tables and
+  figures.
 - *Documentation:* drafting parts of the project documentation, and testing the
   steps it describes before committing.
 - *References:* confirming that the references I added exist and support the
@@ -127,11 +129,24 @@ I did not use a project instruction file.
 - *Git and GitHub workflow:* explaining branches, pull requests and code
   review, and creating local commits on my feature branches, with me as the
   author, after I reviewed the changes.
+- *Reviewing:* checking teammates' pull requests by running their branches in
+  a temporary local copy of the repository, and checking the repository
+  against the peer review comments we received.
 - *Issues and pull requests:* drafting the wording of issues, pull request
-  descriptions and review comments. I reviewed and edited the text, and opened
-  the issues and pull requests and submitted the reviews myself.
+  descriptions, review comments and replies to peer reviewers. I reviewed and
+  edited the text, and opened the issues and pull requests, submitted the
+  reviews and posted the replies myself.
 
 I reviewed all AI-assisted code and text, and I am able to explain it.
+
+**Actions the tool took on GitHub**
+
+None that changed anything on GitHub. On my computer, Claude Code created
+branches and local commits, which I reviewed before pushing them myself. It
+also ran read-only commands to check the state of the project: `git fetch`,
+and `gh` commands that list or view issues, pull requests and the peer review
+thread. It never pushed, and never opened, edited, commented on, reviewed,
+closed or merged an issue or pull request.
 
 **Instructions given to the tool**
 
@@ -151,6 +166,9 @@ details.
   a new branch."
 - "Check what is still missing for this milestone and what needs to wait for my
   teammates."
+- "Split my part into three issues and break the work down step by step so
+  that I can follow it."
+- "Review my teammate's pull request and check that it runs."
 
 ### Laith Saeed
 
